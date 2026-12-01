@@ -397,6 +397,61 @@
     update();
   }
 
+  /* ---------- swipe-letters hover on every link and button label ---------- */
+  const SWIPE = '.btn, .lnk, .nav-btn, .hdr-cta, .chal-cta, .dd-grp a, .dd-feat em, .mnav a, .ftr-col a, .ftr-bot > a, .people a, .page-rail a, .lc-rail a';
+  const splitText = (node) => {
+    const text = node.nodeValue;
+    if (!text.trim()) return;
+    const frag = document.createDocumentFragment();
+    const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text.trim();
+    const sw = document.createElement('span'); sw.className = 'sw'; sw.setAttribute('aria-hidden', 'true');
+    [...text.trim()].forEach((ch, i) => {
+      const c = document.createElement('span'); c.className = 'sw-c';
+      const inner = document.createElement('span');
+      const glyph = ch === ' ' ? ' ' : ch;
+      inner.textContent = glyph; inner.dataset.c = glyph; inner.style.setProperty('--i', i);
+      c.appendChild(inner); sw.appendChild(c);
+    });
+    frag.append(sr, sw);
+    node.replaceWith(frag);
+  };
+  const swipe = (root = document) => {
+    $$(SWIPE, root).concat(root.matches && root.matches(SWIPE) ? [root] : []).forEach(el => {
+      if (el.classList.contains('sw-host')) return;
+      el.classList.add('sw-host');
+      // the label is the first meaningful text: direct text nodes, or the text inside <b>
+      const target = el.querySelector(':scope > b') || el;
+      [...target.childNodes].filter(n => n.nodeType === 3).forEach(splitText);
+    });
+  };
+  swipe();
+  // content rendered later (How we think panels) gets the effect too
+  const hwp = $('#hw-panel');
+  if (hwp) new MutationObserver(() => swipe(hwp)).observe(hwp, { childList: true });
+
+  /* ---------- page progress rail: Services → FAQ ---------- */
+  const prail = $('.page-rail');
+  if (prail) {
+    const secs = $$('.page-rail a', prail).map(a => document.querySelector(a.getAttribute('href')));
+    const lis = $$('.page-rail li', prail);
+    const list = $('ol', prail);
+    let tick = false;
+    const upd = () => {
+      tick = false;
+      const vh = innerHeight, mid = vh * 0.45;
+      const first = secs[0].getBoundingClientRect(), last = secs[secs.length - 1].getBoundingClientRect();
+      prail.classList.toggle('show', first.top <= mid && last.bottom >= mid);
+      let on = 0;
+      secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) on = i; });
+      lis.forEach((li, i) => li.classList.toggle('on', i === on));
+      const p = Math.min(1, Math.max(0, (mid - first.top) / Math.max(1, last.bottom - first.top)));
+      list.style.setProperty('--lc-p', p.toFixed(4));
+    };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    addEventListener('resize', upd);
+    upd();
+  }
+
   /* ---------- reveal on scroll + stat counters ---------- */
   if (!reduced && 'IntersectionObserver' in window) {
     const targets = $$('main > section:not(.hero) .wrap > *, .wk, .phase, .stat');
