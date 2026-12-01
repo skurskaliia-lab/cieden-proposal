@@ -655,13 +655,12 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .pj { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; align-items: start; }
 .pj-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .pj-list li { border-bottom: 1px solid var(--line); }
-.pj-row { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 20px; padding: 26px 24px; border-radius: var(--r-sm); transition: background .35s ease, color .35s ease; }
+.pj-row { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 20px; padding: 26px 24px; border-radius: var(--r-sm); transition: background .35s ease, color .35s ease; }
 .pj-n { font-size: var(--fs-small); color: var(--grey-400); font-variant-numeric: tabular-nums; transition: color .35s; }
 .pj-name b { display: block; font: 600 clamp(26px, 2.6vw, 38px)/1.1 var(--f-display); letter-spacing: -.025em; }
 .pj-name span { display: block; margin-top: 6px; font-size: var(--fs-body); color: var(--mute); transition: color .35s; }
-.pj-tag { font-size: var(--fs-small); color: var(--grey-400); white-space: nowrap; transition: color .35s; }
 .pj-row.on { background: var(--ink); color: #f4f4f4; }
-.pj-row.on .pj-n, .pj-row.on .pj-name span, .pj-row.on .pj-tag { color: var(--grey-300); }
+.pj-row.on .pj-n, .pj-row.on .pj-name span { color: var(--grey-300); }
 .pj-preview { position: sticky; top: calc(var(--hdr-h) + 32px); display: grid; }
 .pj-card { grid-area: 1 / 1; margin: 0; display: flex; flex-direction: column; gap: 20px; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
 .pj-card.on { opacity: 1; }
@@ -674,8 +673,7 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
   .pj { grid-template-columns: 1fr; gap: 24px; }
   .pj-preview { position: static; order: -1; }
   .pj-row { grid-template-columns: 32px 1fr; padding: 18px 12px; }
-  .pj-tag { display: none; }
-}
+  }
 
 @media (max-width: 900px) {
   .hw { grid-template-columns: 1fr; grid-template-areas: "tabs" "lead" "panel"; padding: 18px; gap: 24px; }
