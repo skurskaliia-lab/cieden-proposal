@@ -11,9 +11,30 @@
 
   /* ---------- header ---------- */
   const hdr = $('.hdr');
-  const onScroll = () => hdr.classList.toggle('scrolled', window.scrollY > 8);
-  onScroll();
+  /* header follows the background of the section under it */
+  const zones = $$('main > section, .ftr').map(el => {
+    let bg = getComputedStyle(el).backgroundColor;
+    if (/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) bg = getComputedStyle(document.body).backgroundColor;
+    const [r, g, b] = bg.match(/\d+(\.\d+)?/g).map(Number);
+    return { el, bg, light: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.6 };
+  });
+  let current = null, ticking = false;
+  const syncHeader = () => {
+    ticking = false;
+    hdr.classList.toggle('scrolled', window.scrollY > 8);
+    const y = hdr.offsetHeight - 1;
+    const z = zones.find(z => { const r = z.el.getBoundingClientRect(); return r.top <= y && r.bottom > y; }) || zones[0];
+    if (z === current) return;
+    current = z;
+    hdr.style.setProperty('--hdr-bg', z.bg);
+    hdr.classList.toggle('light', z.light);
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = z.bg;
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(syncHeader); } };
+  syncHeader();
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
 
   const ddBtns = $$('.nav-btn[aria-controls]');
   const closeAll = (except) => ddBtns.forEach(b => b !== except && b.setAttribute('aria-expanded', 'false'));

@@ -76,8 +76,27 @@ h1, h2, h3, h4, p { margin: 0; }
 /* ==========================================================================
    HEADER — same surface as the hero
    ========================================================================== */
-.hdr { position: fixed; inset: 0 0 auto; z-index: 50; background: var(--hero-bg); color: var(--hero-ink); transition: box-shadow .3s; }
-.hdr.scrolled { box-shadow: 0 1px 0 var(--hero-line); }
+/* the header takes the background of the section underneath it (set from JS) */
+.hdr { --hdr-line: var(--hero-line); position: fixed; inset: 0 0 auto; z-index: 50; background: var(--hdr-bg, var(--hero-bg)); color: var(--hero-ink); transition: background-color .35s ease, color .35s ease, box-shadow .35s ease; }
+.hdr.scrolled { box-shadow: 0 1px 0 var(--hdr-line); }
+.hdr .logo, .hdr .nav-btn, .hdr .hdr-cta, .hdr .burger span { transition: color .35s ease, background-color .35s ease, box-shadow .35s ease; }
+
+/* light variant — over white / tinted sections */
+.hdr.light { --hdr-line: var(--line); color: var(--ink); }
+.hdr.light .logo { color: var(--ink); }
+.hdr.light .nav-btn { color: rgba(33, 33, 33, .78); }
+.hdr.light .nav-btn:hover, .hdr.light .nav-btn[aria-expanded="true"] { color: var(--ink); background: rgba(0, 0, 0, .05); }
+.hdr.light .hdr-cta { color: var(--ink); box-shadow: inset 0 0 0 1px rgba(33, 33, 33, .28); }
+.hdr.light .hdr-cta:hover { box-shadow: inset 0 0 0 1px var(--ink); background: rgba(0, 0, 0, .03); }
+.hdr.light .burger span { background: var(--ink); }
+.hdr.light .dd { background: var(--white); box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(17, 17, 26, .14); }
+.hdr.light .dd-lb { color: var(--mute); }
+.hdr.light .dd-col a { color: var(--ink-2); }
+.hdr.light .dd-col a:hover { background: var(--tint); color: var(--ink); }
+.hdr.light .dd-rich a b { color: var(--ink); }
+.hdr.light .dd-rich a span { color: var(--mute); }
+.hdr.light .mnav, .hdr.light .mnav a:not(.btn) { border-color: var(--line); }
+.hdr.light .mnav .btn { background: var(--ink); color: var(--white); }
 .hdr-in { height: var(--hdr-h); display: flex; align-items: center; gap: 24px; padding-inline: var(--side); max-width: 1600px; margin-inline: auto; }
 .logo { display: inline-flex; color: var(--hero-ink); }
 .logo svg { width: 115px; height: 32px; }
