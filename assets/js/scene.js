@@ -22,7 +22,7 @@ const ICONS = {
 };
 const VIEWS = {
   all:   { target: new THREE.Vector3(0.1, 1.15, -0.3), dist: null, label: 'Whole studio',
-           text: 'Three floors, one team. Drag to look around, or pick a floor.' },
+           text: 'Drag to look around, or pick a floor.' },
   design:{ target: new THREE.Vector3(0.0, 3.25, -0.4), dist: 0.62, label: 'Design floor',
            text: 'Research, user flows and the interface your users will see.', floor: 'Experience' },
   lab:   { target: new THREE.Vector3(0.0, 1.05, -0.2), dist: 0.62, label: 'Workflow lab',
