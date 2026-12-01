@@ -198,6 +198,23 @@
     const pickHw = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
     hwCards.forEach(c => pickHw.observe(c));
     setOn(0);
+    // cards fade in as they line up with the text on the left and fade out as they pass it
+    const hwText = $('.hwx-lines');
+    if (hwText && !reduced) {
+      let ticking = false;
+      const fade = () => {
+        ticking = false;
+        const t = hwText.getBoundingClientRect(), tc = t.top + t.height / 2;
+        hwCards.forEach(c => {
+          const r = c.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - tc);
+          const hold = r.height * .25, span = r.height * .6;
+          const o = Math.max(0, Math.min(1, 1 - (d - hold) / span));
+          $('.hwx-panel', c).style.opacity = o.toFixed(3);
+        });
+      };
+      const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(fade); } };
+      addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); fade();
+    }
   }
 
   /* ---------- Reviews ---------- */
