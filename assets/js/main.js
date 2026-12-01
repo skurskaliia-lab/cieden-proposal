@@ -184,6 +184,14 @@
     hwPanels.forEach((el, i) => {
       render(i);
     });
+    // the Oak dining table card: switch between the project manager and client views
+    hwPanels[0].addEventListener('click', e => {
+      const b = e.target.closest('.hw-seg button');
+      if (!b || b.dataset.role === st.role) return;
+      st.role = b.dataset.role;
+      render(0, `.hw-seg button[data-role="${st.role}"]`);
+      hwPanels[0].classList.add('hw-swap');
+    });
     // the card crossing the middle of the screen picks the text on the left
     const hwCards = $$('.hwx-card'), hwLines = $$('.hwx-line');
     const setOn = (i) => { hwLines.forEach((l, n) => l.classList.toggle('on', n === i)); hwCards.forEach((c, n) => c.classList.toggle('on', n === i)); };
