@@ -190,13 +190,12 @@
         else if (s) { st.s = s.dataset.s === 'next' ? Math.min(3, st.s + 1) : 1; render(i, '[data-s]'); }
       });
     });
-    // the side list follows the card in view; cards rise in as they arrive
-    const hwCards = $$('.hwx-card'), hwLinks = $$('.hwx-nav a');
-    const setOn = (i) => hwLinks.forEach((a, n) => a.classList.toggle('on', n === i));
+    // the card crossing the middle of the screen picks the text on the left
+    const hwCards = $$('.hwx-card'), hwLines = $$('.hwx-line');
+    const setOn = (i) => { hwLines.forEach((l, n) => l.classList.toggle('on', n === i)); hwCards.forEach((c, n) => c.classList.toggle('on', n === i)); };
     const pickHw = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
-    const seenHw = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seenHw.unobserve(e.target); } }), { threshold: .2 });
-    hwCards.forEach(c => { pickHw.observe(c); seenHw.observe(c); });
-    if (reduced) hwCards.forEach(c => c.classList.add('seen'));
+    hwCards.forEach(c => pickHw.observe(c));
+    setOn(0);
   }
 
   /* ---------- Reviews ---------- */

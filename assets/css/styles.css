@@ -590,35 +590,26 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 
 
 
-/* ---------- How we think: sticky intro + step cards (Axiom-style) ---------- */
-.hwx { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
-.hwx-side { position: sticky; top: calc(var(--hdr-h) + 40px); display: flex; flex-direction: column; gap: 22px; min-height: calc(100vh - var(--hdr-h) - 120px); max-height: 680px; }
-.hwx-h span { color: var(--grey-300); }
-.hwx-nav { list-style: none; margin: auto 0 0; padding: 0; border-top: 1px solid var(--line); max-width: 380px; }
-.hwx-nav li { border-bottom: 1px solid var(--line); }
-.hwx-nav a { display: flex; align-items: center; gap: 14px; padding: 15px 0; font-size: 15px; font-weight: 500; color: var(--grey-400); transition: color .25s; }
-.hwx-nav a span { position: relative; padding-left: 18px; font-variant-numeric: tabular-nums; }
-.hwx-nav a span::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 2px; background: var(--grey-200); transition: background .25s; }
-.hwx-nav a.on, .hwx-nav a:hover { color: var(--ink); }
-.hwx-nav a.on span::before { background: var(--ink); }
-.hwx-cards { display: flex; flex-direction: column; gap: 20px; }
-.hwx-card { display: flex; flex-direction: column; gap: 24px; padding: 28px; border-radius: 24px; box-shadow: inset 0 0 0 1px var(--grey-100); min-height: min(720px, calc(100vh - var(--hdr-h) - 60px)); }
-.hwx-top { display: flex; justify-content: space-between; align-items: center; }
-.hwx-n { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--grey-200); font-weight: 600; font-variant-numeric: tabular-nums; }
-.hwx-case { font-size: 14px; color: var(--grey-400); }
-.hwx-copy h3 { font: 600 clamp(24px, 2.3vw, 32px)/1.15 var(--f-display); letter-spacing: -.02em; margin-bottom: 10px; }
-.hwx-copy p { font-size: 16.5px; line-height: 1.55; color: var(--ink-2); max-width: 50ch; }
-.hw-p.hwx-panel { position: static; grid-area: auto; min-height: 0; margin-top: auto; }
-.hwx-card .hwx-top, .hwx-card .hwx-copy, .hwx-card .hwx-panel { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
-.hwx-card .hwx-copy { transition-delay: .08s; } .hwx-card .hwx-panel { transition-delay: .16s; }
-.hwx-card.seen .hwx-top, .hwx-card.seen .hwx-copy, .hwx-card.seen .hwx-panel { opacity: 1; transform: none; }
+/* ---------- How we think: sticky changing text + related mock-ups ---------- */
+.hwx { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
+.hwx-side { position: sticky; top: calc(var(--hdr-h) + 40px); height: calc(100vh - var(--hdr-h) - 120px); max-height: 620px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.hwx-lines { position: relative; min-height: 340px; }
+.hwx-line { position: absolute; inset: 0 0 auto; display: flex; flex-direction: column; gap: 20px; opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
+.hwx-line.on { opacity: 1; transform: none; pointer-events: auto; transition-delay: .12s; }
+.hwx-line .h2 { font-size: clamp(36px, 4vw, 56px); }
+.hwx-cards { display: flex; flex-direction: column; gap: 32vh; padding: 8vh 0; }
+.hwx-card { display: flex; align-items: center; min-height: 60vh; }
+.hw-p.hwx-panel { position: static; grid-area: auto; min-height: 0; width: 100%; opacity: .35; transform: scale(.97); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+.hwx-card.on .hwx-panel { opacity: 1; transform: none; }
 @media (max-width: 900px) {
-  .hwx { grid-template-columns: 1fr; gap: 32px; }
-  .hwx-side { position: static; min-height: 0; max-height: none; }
-  .hwx-nav { display: none; }
-  .hwx-card { min-height: 0; padding: 18px; }
+  .hwx { grid-template-columns: 1fr; gap: 0; }
+  .hwx-side { position: sticky; top: var(--hdr-h); z-index: 2; height: auto; max-height: none; padding: 16px 0 20px; background: var(--white); }
+  .hwx-lines { min-height: 200px; }
+  .hwx-line .h2 { font-size: 28px; }
+  .hwx-line .lead { font-size: 15px; }
+  .hwx-cards { gap: 40px; padding: 0 0 20px; }
+  .hwx-card { min-height: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .hwx-card .hwx-top, .hwx-card .hwx-copy, .hwx-card .hwx-panel { opacity: 1; transform: none; } }
 
 /* ---------- How we think: one interactive card, steps autoplay ---------- */
 .hw { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-areas: "tabs tabs" "lead panel"; gap: 32px 48px; align-items: start; padding: 28px; border-radius: 24px; box-shadow: 0 0 0 1px var(--line); }
