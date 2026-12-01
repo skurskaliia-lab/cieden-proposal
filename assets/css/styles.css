@@ -186,8 +186,8 @@ h1, h2, h3, h4, p { margin: 0; }
 /* soft light pooling behind the building */
 .hero-glow { position: absolute; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(42% 52% at 72% 52%, rgba(124, 77, 255, .22), transparent 70%),
-    radial-gradient(30% 34% at 78% 70%, rgba(255, 145, 2, .07), transparent 70%); }
+    radial-gradient(42% 52% at 72% 52%, rgba(255, 255, 255, .055), transparent 70%),
+    radial-gradient(30% 34% at 78% 70%, rgba(255, 255, 255, .025), transparent 70%); }
 /* faint perspective floor grid that fades out */
 .hero-grid { position: absolute; left: 30%; right: -20%; bottom: -8%; height: 60%; z-index: -1; pointer-events: none;
   background-image: linear-gradient(var(--hero-line) 1px, transparent 1px), linear-gradient(90deg, var(--hero-line) 1px, transparent 1px);
@@ -738,7 +738,7 @@ h1, h2, h3, h4, p { margin: 0; }
   .scene-zoom { display: none; }
   .scene-hint { bottom: 10px; font-size: 12px; max-width: calc(100% - 2 * var(--side)); }
   .hero-grid { left: -30%; right: -30%; height: 40%; }
-  .hero-glow { background: radial-gradient(70% 40% at 55% 72%, rgba(124, 77, 255, .24), transparent 70%); }
+  .hero-glow { background: radial-gradient(70% 40% at 55% 72%, rgba(255, 255, 255, .06), transparent 70%); }
 
   .g2, .split-head, .hw, .contact-in { grid-template-columns: 1fr; gap: 32px; }
   .g2-head, .hw-p { position: static; }
