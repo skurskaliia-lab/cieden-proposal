@@ -827,6 +827,21 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .hwx-panel .hw-chip-ok { background: rgba(46, 155, 79, .18); color: #8fd6a0 !important; }
 .hwx-panel .hw-seg button.on { box-shadow: none; }
 
+/* inner cards back to light on the dark panel */
+.hwx-panel .hw-c, .hwx-panel .hw-col {
+  --ink: #1c1c1f; --ink-2: #58585b; --mute: #727274; --white: #f4f4f4; --tint: #ebebeb;
+  --line: #dadada; --grey-50: #e4e4e5; --grey-100: #dadada; --grey-200: #c4c4c5; --grey-400: #8c8c8e;
+  --accent: #1c1c1f; --accent-soft: #dadada;
+  background: #f4f4f4; color: var(--ink); box-shadow: none;
+}
+.hwx-panel .hw-c .hw-chip { background: #fff4e0; color: #8a5a00 !important; }
+.hwx-panel .hw-c .hw-chip-ok { background: #e4f3e7; color: #2e6b31 !important; }
+.hwx-panel .hw-seg button.on { box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+/* How we make design decisions: plain fade, no sliding */
+.hwx-line, .hwx-line.on { transform: none; }
+.hw-p.hwx-panel, .hwx-card.on .hwx-panel { transform: none; }
+#how .rv-in { transform: none; }
+
 /* ==========================================================================
    RESPONSIVE
    ========================================================================== */
