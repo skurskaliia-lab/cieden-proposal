@@ -578,7 +578,7 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 
 /* ---------- Selected work: endless drag strip; the active case is wide and shows more ---------- */
 .cd-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 40px; }
-.cd-view { --cd-h: clamp(420px, 42vw, 600px); position: relative; height: var(--cd-h); margin-left: max(var(--side), (100% - var(--maxw)) / 2); overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; outline: none; }
+.cd-view { --cd-h: clamp(420px, 42vw, 600px); position: relative; height: var(--cd-h); width: 100%; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; outline: none; }
 .cd-view.dragging { cursor: grabbing; }
 .cd-track { position: absolute; inset: 0; }
 .cd { position: absolute; top: 0; left: 0; height: 100%; border-radius: 22px; overflow: hidden; background: var(--ink); color: #f4f4f4; will-change: transform, width; }

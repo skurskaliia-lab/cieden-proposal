@@ -383,9 +383,12 @@
     const els = $$('.cd', track);
     els.forEach((el, j) => { if (j >= n) { el.setAttribute('aria-hidden', 'true'); el.querySelectorAll('a').forEach(a => a.tabIndex = -1); } });
     const total = els.length;
-    let W = 0, wide = 0, narrow = 0, gap = 16;
+    // the strip spans the full viewport; cards line up with the content column and run off both edges
+    let W = 0, L = 0, wide = 0, narrow = 0, gap = 16;
     const measure = () => {
-      W = cdView.clientWidth;
+      const vw = cdView.clientWidth;
+      L = cdView.parentElement.querySelector('.wrap').getBoundingClientRect().left - cdView.getBoundingClientRect().left;
+      W = vw - L;
       const mobile = innerWidth <= 900;
       wide = mobile ? W * .86 : Math.min(W * .62, 920);
       narrow = mobile ? W * .62 : Math.min(W * .3, 440);
@@ -399,14 +402,14 @@
       // card `base` is (1-frac) wide, card base+1 is frac wide; everything else narrow
       const widthOf = k => k === base ? narrow + (wide - narrow) * (1 - frac) : k === base + 1 ? narrow + (wide - narrow) * frac : narrow;
       const xOf = (k) => {
-        let x = -frac * (narrow + gap);           // shift by one narrow slot per unit of pos
+        let x = L - frac * (narrow + gap);       // shift by one narrow slot per unit of pos
         if (k >= base) { for (let m = base; m < k; m++) x += widthOf(m) + gap; }
         else { for (let m = k; m < base; m++) x -= widthOf(m) + gap; }
         return x;
       };
       els.forEach((el, j) => {
         // pick the copy of this element whose virtual index sits nearest the visible window
-        const k = j + total * Math.round((pos + 2 - j) / total);
+        const k = j + total * Math.round((pos + 3 - j) / total);
         const w = widthOf(k), x = xOf(k);
         const a = Math.max(0, 1 - Math.abs(k - pos) * 1.6);
         el.style.width = `${w}px`;
@@ -414,8 +417,8 @@
         el.style.setProperty('--a', a.toFixed(3));
         el.classList.toggle('on', a > .6);
         const img = el.firstElementChild.firstElementChild;
-        img.style.transform = `translate3d(${(-(x + w / 2 - W * .35) * .06).toFixed(1)}px,0,0) scale(1.04)`;
-        el.style.visibility = (x > W + 40 || x + w < -40) ? 'hidden' : 'visible';
+        img.style.transform = `translate3d(${(-(x - L + w / 2 - W * .35) * .06).toFixed(1)}px,0,0) scale(1.04)`;
+        el.style.visibility = (x > L + W + 40 || x + w < -40) ? 'hidden' : 'visible';
       });
     };
     let raf = 0;
