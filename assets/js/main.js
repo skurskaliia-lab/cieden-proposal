@@ -382,30 +382,99 @@
     if (!b.querySelector(':scope > .dot')) b.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>');
   });
 
-  /* ---------- Selected work: scroll-linked image wipe + text that rises out of the page ---------- */
-  const cs = $('.cs');
-  if (cs) {
-    const imgs = $$('.cs-frame img', cs), items = $$('.cs-item', cs);
-    imgs.forEach((im, i) => { im.style.zIndex = imgs.length - i; });
-    const clamp = v => Math.min(1, Math.max(0, v));
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const vh = innerHeight;
-      items.forEach((it, i) => {
-        const top = it.querySelector('.cs-text').getBoundingClientRect().top;
-        // text: 0 → 1 while it travels from the bottom of the screen to ~60% height
-        it.style.setProperty('--t', reduced ? 1 : clamp((vh * 0.98 - top) / (vh * 0.4)).toFixed(3));
-        // image above this case is wiped as this case's block approaches the middle
-        if (i > 0) {
-          const r = it.getBoundingClientRect();
-          imgs[i - 1].style.setProperty('--c', clamp((vh * 0.95 - r.top) / (vh * 0.75)).toFixed(4));
-        }
+  /* ---------- Selected work: endless drag strip with parallax ---------- */
+  const cdView = $('.cd-view');
+  if (cdView) {
+    const src = $$('.cd', cdView);
+    const n = src.length;
+    const track = $('.cd-track', cdView);
+    // three copies so a card is always available on both sides
+    for (let c = 0; c < 2; c++) src.forEach(el => track.appendChild(el.cloneNode(true)));
+    const els = $$('.cd', track);
+    els.forEach((el, j) => { if (j >= n) { el.setAttribute('aria-hidden', 'true'); el.querySelectorAll('a').forEach(a => a.tabIndex = -1); } });
+    const total = els.length;
+    let W = 0, wide = 0, narrow = 0, gap = 16;
+    const measure = () => {
+      W = cdView.clientWidth;
+      const mobile = innerWidth <= 900;
+      wide = mobile ? W * .86 : Math.min(W * .62, 920);
+      narrow = mobile ? W * .62 : Math.min(W * .3, 440);
+      gap = mobile ? 12 : 20;
+    };
+    measure();
+    let pos = 0, target = 0, vel = 0, dragging = false, startX = 0, startPos = 0, lastX = 0, lastT = 0, moved = 0;
+    const step = () => narrow + gap;
+    const layout = () => {
+      const base = Math.floor(pos), frac = pos - base;
+      // card `base` is (1-frac) wide, card base+1 is frac wide; everything else narrow
+      const widthOf = k => k === base ? narrow + (wide - narrow) * (1 - frac) : k === base + 1 ? narrow + (wide - narrow) * frac : narrow;
+      const xOf = (k) => {
+        let x = -frac * (narrow + gap);           // shift by one narrow slot per unit of pos
+        if (k >= base) { for (let m = base; m < k; m++) x += widthOf(m) + gap; }
+        else { for (let m = k; m < base; m++) x -= widthOf(m) + gap; }
+        return x;
+      };
+      els.forEach((el, j) => {
+        // pick the copy of this element whose virtual index sits nearest the visible window
+        const k = j + total * Math.round((pos + 2 - j) / total);
+        const w = widthOf(k), x = xOf(k);
+        const a = Math.max(0, 1 - Math.abs(k - pos) * 1.6);
+        el.style.width = `${w}px`;
+        el.style.transform = `translate3d(${x}px,0,0)`;
+        el.style.setProperty('--a', a.toFixed(3));
+        el.classList.toggle('on', a > .6);
+        const img = el.firstElementChild.firstElementChild;
+        img.style.transform = `translate3d(${(-(x + w / 2 - W * .35) * .06).toFixed(1)}px,0,0) scale(1.04)`;
+        el.style.visibility = (x > W + 40 || x + w < -40) ? 'hidden' : 'visible';
       });
     };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener('resize', update);
-    update();
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      if (!dragging) {
+        const d = target - pos;
+        pos += d * 0.12;
+        if (Math.abs(d) < 0.0008) pos = target;
+      }
+      layout();
+      if (dragging || pos !== target) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    cdView.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      dragging = true; moved = 0; startX = lastX = e.clientX; startPos = pos; lastT = performance.now(); vel = 0;
+      cdView.classList.add('dragging'); cdView.setPointerCapture(e.pointerId); kick();
+    });
+    cdView.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const now = performance.now();
+      vel = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now;
+      moved = Math.max(moved, Math.abs(e.clientX - startX));
+      pos = startPos - (e.clientX - startX) / step();
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; cdView.classList.remove('dragging');
+      target = Math.round(pos - (vel * 140) / step());   // a quick flick carries on to the next case
+      if (Math.abs(target - startPos) > 3) target = startPos + Math.sign(target - startPos) * 3;
+      kick();
+    };
+    cdView.addEventListener('pointerup', end);
+    cdView.addEventListener('pointercancel', end);
+    // a click (not a drag) on a narrow card brings it forward
+    cdView.addEventListener('click', e => {
+      if (moved > 6) { e.preventDefault(); e.stopPropagation(); return; }
+      const card = e.target.closest('.cd');
+      if (!card || card.classList.contains('on') || e.target.closest('a')) return;
+      const j = els.indexOf(card);
+      target = j + total * Math.round((pos + 2 - j) / total); kick();
+    }, true);
+    cdView.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { target = Math.round(target) + 1; kick(); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { target = Math.round(target) - 1; kick(); e.preventDefault(); }
+    });
+    addEventListener('resize', () => { measure(); layout(); });
+    layout();
   }
 
   /* ---------- page progress rail: Services → FAQ ---------- */
