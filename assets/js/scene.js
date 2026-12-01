@@ -90,6 +90,13 @@ async function init() {
     if (/pool|glow|light on the floor/i.test(m.name || '')) {
       m.blending = THREE.AdditiveBlending; m.depthWrite = false; m.transparent = true;
     }
+    // no violet anywhere: desaturate purple-ish material colours (screen textures are left as they are)
+    for (const k of ['color', 'emissive']) {
+      const col = m[k];
+      if (!col) continue;
+      const hsl = {}; col.getHSL(hsl);
+      if (hsl.s > 0.15 && hsl.h > 0.66 && hsl.h < 0.92) col.setHSL(hsl.h, 0, hsl.l);
+    }
     if (o.isSkinnedMesh) o.frustumCulled = false;
   });
   drop.forEach(o => o.parent && o.parent.remove(o));
