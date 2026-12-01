@@ -264,7 +264,8 @@
           <p>${esc(x.q)}</p>
           ${who(x)}
         </article>`;
-    const set = reviews.map(card).join('');
+    const order = ['bruce-yang','mitchell-nick','simran-butalia','vlad-shlosberg','marcelo-fujimoto','lina-forcier','rob-reinhardt','annie-do','lukasz-siemaszko','nader-amiri','victoria-george','stephane-zanoni','michael-segal','paul-goode'];
+    const set = order.map(id => reviews.find(r => r.id === id)).map(card).join('');
     // two identical sets → translateX(-50%) loops seamlessly; the copy is hidden from assistive tech
     track.innerHTML = `<div class="rv-set">${set}</div><div class="rv-set" aria-hidden="true">${set}</div>`;
     // the copy stays hoverable but out of the tab order
@@ -293,14 +294,6 @@
       f.addEventListener('load', () => { vimeo(f, 'addEventListener', 'play'); vimeo(f, 'addEventListener', 'playing'); });
       el.insertBefore(f, img.nextSibling);
     };
-    const stop = (el) => {
-      el.classList.remove('playing', 'active');
-      const f = el.querySelector('.rv-frame');
-      const snd = $('.rv-sound', el);
-      snd.setAttribute('aria-pressed', 'false'); snd.setAttribute('aria-label', 'Turn sound on');
-      if (f) setTimeout(() => { if (!el.classList.contains('active') && !el.matches(':hover')) f.remove(); }, 450);
-    };
-
     window.addEventListener('message', e => {
       if (!/^https:\/\/player\.vimeo\.com$/.test(e.origin)) return;
       let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
@@ -309,48 +302,45 @@
       if (f) f.closest('.rv').classList.add('playing');
     });
 
-    let hovered = 0;
-    const pause = (on) => loop.classList.toggle('paused', on || !!loop.querySelector('.rv.active'));
-    const live = $$('.rv', track);
-    live.forEach(el => {
-      el.addEventListener('mouseenter', () => { hovered++; pause(true); if (el.dataset.v) start(el); });
-      el.addEventListener('mouseleave', () => { hovered = Math.max(0, hovered - 1); if (el.dataset.v) stop(el); pause(hovered > 0); });
-    });
-    // keyboard + touch: focus / tap a video card to play it, tap again (or elsewhere) to stop
-    $$('.rv-video', track).forEach(el => {
-      el.addEventListener('click', e => {
-        if (e.target.closest('a, .rv-sound') || window.matchMedia('(hover: hover)').matches) return;
-        const on = !el.classList.contains('active');
-        $$('.rv.active', track).forEach(o => o !== el && stop(o));
-        if (on) { el.classList.add('active'); start(el); } else stop(el);
-        pause(on);
-      });
-      el.addEventListener('keydown', e => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target === el) {
-          e.preventDefault();
-          const on = !el.classList.contains('active');
-          if (on) { el.classList.add('active'); start(el); } else stop(el);
-          pause(on);
-        }
-      });
-    });
-    document.addEventListener('click', e => {
-      if (e.target.closest('.rv-video')) return;
-      $$('.rv.active', track).forEach(stop); pause(hovered > 0);
-    });
+    // every video plays muted on loop while it is near the screen (iframes are created/removed on demand)
+    const near = new IntersectionObserver(es => es.forEach(e => {
+      const el = e.target;
+      if (e.isIntersecting) start(el);
+      else if (!el.classList.contains('sound')) { const f = el.querySelector('.rv-frame'); if (f) { f.remove(); el.classList.remove('playing'); } }
+    }), { root: null, rootMargin: '0px 200px 0px 200px', threshold: 0 });
+    $$('.rv-video', track).forEach(el => near.observe(el));
 
-    track.addEventListener('click', e => {
-      const b = e.target.closest('.rv-sound');
-      if (!b) return;
-      e.stopPropagation();
-      const el = b.closest('.rv'), f = el.querySelector('.rv-frame');
-      const on = b.getAttribute('aria-pressed') !== 'true';
+    // hover: the strip stops and the person card pops up (CSS); click toggles sound on that video
+    let hovered = 0;
+    const pause = () => loop.classList.toggle('paused', hovered > 0 || !!loop.querySelector('.rv.sound'));
+    $$('.rv', track).forEach(el => {
+      el.addEventListener('mouseenter', () => { hovered++; pause(); });
+      el.addEventListener('mouseleave', () => { hovered = Math.max(0, hovered - 1); pause(); });
+    });
+    const setSound = (el, on) => {
+      const f = el.querySelector('.rv-frame');
+      el.classList.toggle('sound', on);
+      const b = $('.rv-sound', el);
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
-      if (!f) { start(el); return; }
+      if (!f) { if (on) start(el); return; }
       vimeo(f, 'setMuted', !on);
       vimeo(f, 'setVolume', on ? 1 : 0);
       vimeo(f, 'play');
+    };
+    const toggle = (el) => {
+      const on = !el.classList.contains('sound');
+      $$('.rv.sound', track).forEach(o => o !== el && setSound(o, false));   // one voice at a time
+      setSound(el, on);
+      pause();
+    };
+    $$('.rv-video', track).forEach(el => {
+      el.addEventListener('click', e => { if (e.target.closest('a')) return; e.stopPropagation(); toggle(el); });
+      el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); toggle(el); } });
+    });
+    document.addEventListener('click', e => {
+      if (e.target.closest('.rv-video')) return;
+      $$('.rv.sound', track).forEach(o => setSound(o, false)); pause();
     });
   }
 
