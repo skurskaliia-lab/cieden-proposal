@@ -239,6 +239,35 @@
     // the copy stays hoverable but out of the tab order
     $$('.rv-set:last-child a, .rv-set:last-child button, .rv-set:last-child [tabindex]', track).forEach(n => n.setAttribute('tabindex', '-1'));
     loop.style.setProperty('--rv-dur', `${reviews.length * 6.5}s`);
+    // the strip moves on its own and can be dragged; hover/sound pauses the drift
+    const setW = () => track.firstElementChild.offsetWidth;
+    const speed = () => setW() / (reviews.length * 6.5);              // px per second
+    let rx = 0, last = performance.now(), drag = null, moved = 0;
+    const wrap = () => { const w = setW(); if (!w) return; rx = ((rx % w) - w) % w; };
+    const frame = (now) => {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!drag && !loop.classList.contains('paused') && !reduced) rx -= speed() * dt;
+      wrap();
+      track.style.transform = `translate3d(${rx.toFixed(2)}px,0,0)`;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    loop.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('a, .rv-sound')) return;
+      drag = { x: e.clientX, rx }; moved = 0; loop.classList.add('dragging');
+      loop.setPointerCapture(e.pointerId);
+    });
+    loop.addEventListener('pointermove', e => {
+      if (!drag) return;
+      moved = Math.max(moved, Math.abs(e.clientX - drag.x));
+      rx = drag.rx + (e.clientX - drag.x);
+    });
+    const endDrag = () => { drag = null; loop.classList.remove('dragging'); };
+    loop.addEventListener('pointerup', endDrag);
+    loop.addEventListener('pointercancel', endDrag);
+    // a drag is not a click (no sound toggle)
+    loop.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
+
 
     const vimeo = (frame, method, value) => {
       try { frame.contentWindow.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), 'https://player.vimeo.com'); } catch {}
@@ -381,22 +410,24 @@
     update();
   }
 
-  /* ---------- FAQ: collapsed by default, answers open and close smoothly ---------- */
+  /* ---------- FAQ: collapsed by default; the answer wrapper eases open and closed ---------- */
   $$('.faq details').forEach(d => {
-    const sum = $('summary', d), body = $('p', d);
-    let anim = null;
-    const run = (opening) => {
+    const sum = $('summary', d), p = $('p', d);
+    const box = document.createElement('div'); box.className = 'faq-a';
+    p.replaceWith(box); box.appendChild(p);
+    let anim = null, opening = false;
+    const run = (open) => {
+      opening = open;
+      const from = d.open ? box.getBoundingClientRect().height : 0;   // a closed answer still reports its height
+      if (open) d.open = true;
+      const to = open ? box.scrollHeight : 0;
       anim && anim.cancel();
-      const h = body.scrollHeight;
-      if (reduced) { d.open = opening; return; }
-      if (opening) d.open = true;
-      anim = body.animate(
-        opening ? [{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }]
-                : [{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }],
-        { duration: opening ? 480 : 360, easing: opening ? 'cubic-bezier(.42, 0, .2, 1)' : 'cubic-bezier(.4, 0, 1, 1)' });
-      anim.onfinish = () => { anim = null; if (!opening) d.open = false; };
+      if (reduced) { d.open = open; return; }
+      anim = box.animate([{ height: `${from}px`, opacity: open ? 0 : 1 }, { height: `${to}px`, opacity: open ? 1 : 0 }],
+        { duration: open ? 520 : 380, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+      anim.onfinish = () => { anim = null; if (!open) d.open = false; };
     };
-    sum.addEventListener('click', e => { e.preventDefault(); run(!d.open || !!(anim && anim.effect.getKeyframes()[1].height === '0px')); });
+    sum.addEventListener('click', e => { e.preventDefault(); run(anim ? !opening : !d.open); });
   });
 
   /* ---------- Dot Button: every button gets a dot that grows into a fill on hover ---------- */
