@@ -188,9 +188,27 @@
       });
       if (focus) tabs[i].focus();
       render();
+      if (typeof showLead === 'function') showLead(i);
     };
+    // lead text for the active step, shown beside the panel
+    const lead = document.createElement('div');
+    lead.className = 'hw-lead'; lead.setAttribute('aria-live', 'polite');
+    panel.before(lead);
+    const showLead = (i) => {
+      lead.innerHTML = `<h3>${tabs[i].querySelector('h3').textContent}</h3><p>${tabs[i].querySelector('.hw-d p').textContent}</p>`;
+      tabs.forEach((t, n) => t.classList.toggle('done', n < i));
+    };
+    // steps play through on their own (CSS drives the bar); hovering pauses, a click hands control over
+    let auto = !reduced;
+    const hwBox = panel.closest('.hw');
+    const syncPause = (on) => hwBox.classList.toggle('paused', on);
+    hwBox.addEventListener('mouseenter', () => syncPause(true));
+    hwBox.addEventListener('mouseleave', () => syncPause(false));
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) syncPause(true); else if (!hwBox.matches(':hover')) syncPause(false); }, { threshold: 0.4 }).observe(hwBox);
+    if (!auto) hwBox.classList.add('manual');
+    tabs.forEach(t => t.addEventListener('animationend', () => { if (auto && t.classList.contains('on')) selectTab((st.t + 1) % tabs.length); }));
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => selectTab(i));
+      t.addEventListener('click', () => { auto = false; hwBox.classList.add('manual'); selectTab(i); });
       t.addEventListener('keydown', e => {
         const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
         if (k) { e.preventDefault(); selectTab((i + k + tabs.length) % tabs.length, true); }
@@ -203,6 +221,7 @@
       else if (s) { st.s = s.dataset.s === 'next' ? Math.min(3, st.s + 1) : 1; render('[data-s]'); }
     });
     render();
+    showLead(0);
   }
 
   /* ---------- Reviews ---------- */
@@ -358,49 +377,21 @@
     });
   }
 
-  /* ---------- Process: sticky rail, active step, floating-icon parallax ---------- */
-  const lc = $('#process');
-  if (lc) {
-    const steps = $$('.lc-step', lc);
-    const items = $$('.lc-rail li', lc);
-    const rail = $('.lc-rail ol', lc);
-    const floatHost = $('.lc-hero', lc);
-    const setActive = (i) => items.forEach((li, n) => li.classList.toggle('on', n === i));
-    setActive(0);
-
-    // entrance
-    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.25 });
-    steps.forEach(s => seen.observe(s));
-    if (reduced) steps.forEach(s => s.classList.add('in'));
-
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const vh = window.innerHeight, mid = vh * 0.5;
-      // active step = the one crossing the middle of the viewport
-      let active = 0;
-      steps.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= mid) active = i; });
-      setActive(active);
-      // progress line through the whole section
-      const r = lc.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (mid - r.top) / Math.max(1, r.height - vh * 0.5)));
-      rail.style.setProperty('--lc-p', p.toFixed(4));
-      // icons drift at different speeds while step 1 is on screen
-      if (!reduced && floatHost) {
-        const fr = floatHost.getBoundingClientRect();
-        if (fr.bottom > 0 && fr.top < vh) floatHost.style.setProperty('--lc-py', `${(-(fr.top + fr.height / 2 - vh / 2) * 0.35).toFixed(1)}px`);
-      }
-    };
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    update();
-  }
-
   /* ---------- Dot Button: every button gets a dot that grows into a fill on hover ---------- */
   $$('.btn, .dd-feat em').forEach(b => {
     if (!b.querySelector(':scope > .dot')) b.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>');
   });
+
+  /* ---------- Selected work: the sticky frame follows the case in view ---------- */
+  const cs = $('.cs');
+  if (cs) {
+    const imgs = $$('.cs-frame img', cs), items = $$('.cs-item', cs);
+    const setCase = (i) => imgs.forEach(im => im.classList.toggle('on', +im.dataset.i === i));
+    const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }), { threshold: 0.35 });
+    const pick = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setCase(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
+    items.forEach(it => { rise.observe(it); pick.observe(it); });
+    if (reduced) items.forEach(it => it.classList.add('in'));
+  }
 
   /* ---------- page progress rail: Services → FAQ ---------- */
   const prail = $('.page-rail');
@@ -414,7 +405,6 @@
       const vh = innerHeight, mid = vh * 0.45;
       const first = secs[0].getBoundingClientRect(), last = secs[secs.length - 1].getBoundingClientRect();
       prail.classList.toggle('show', first.top <= mid && last.bottom >= mid);
-      const lcr = document.querySelector('.lc-rail'); if (lcr) lcr.classList.toggle('off', first.top <= mid);
       let on = 0;
       secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) on = i; });
       lis.forEach((li, i) => li.classList.toggle('on', i === on));
