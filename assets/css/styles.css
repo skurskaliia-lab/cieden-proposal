@@ -653,6 +653,8 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 /* ---------- Selected work: project list + preview that follows hover ---------- */
 .cd-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 40px; }
 .pj { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
+.pj-side { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+.pj-side .pj-list { align-self: stretch; }
 .pj-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .pj-list li { border-bottom: 1px solid var(--line); }
 .pj-row { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 16px; padding: 26px 20px; border-radius: var(--r-sm); transition: background .35s ease, color .35s ease; }
