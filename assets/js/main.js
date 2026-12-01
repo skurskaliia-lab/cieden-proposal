@@ -23,7 +23,9 @@
     ticking = false;
     hdr.classList.toggle('scrolled', window.scrollY > 8);
     const hr = hdr.getBoundingClientRect(); const y = hr.top + Math.min(hr.height, 60) / 2;
-    const z = zones.find(z => { const r = z.el.getBoundingClientRect(); return r.top <= y && r.bottom > y; }) || zones[0];
+    // the zone under the header; in a gap between sections (margins) keep the last section above it
+    const z = zones.find(z => { const r = z.el.getBoundingClientRect(); return r.top <= y && r.bottom > y; })
+      || [...zones].reverse().find(z => z.el.getBoundingClientRect().top <= y) || zones[0];
     if (z === current) return;
     current = z;
     hdr.style.setProperty('--hdr-bg', z.bg);
