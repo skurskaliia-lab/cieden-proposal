@@ -520,17 +520,23 @@
     }), { rootMargin: '0px 0px -8% 0px' });
     targets.forEach(el => io.observe(el));
 
+    // numbers start at 0 and count up only once they are fully on screen (after the row has faded in)
+    const counters = $$('[data-count]');
+    counters.forEach(el => { el.textContent = '0+'; });
     const cio = new IntersectionObserver(entries => entries.forEach(en => {
       if (!en.isIntersecting) return;
       cio.unobserve(en.target);
-      const el = en.target, end = +el.dataset.count, t0 = performance.now(), d = 1200;
-      const tick = now => {
-        const p = Math.min(1, (now - t0) / d), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
-        el.textContent = v + '+';
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }), { threshold: .6 });
-    $$('[data-count]').forEach(el => cio.observe(el));
+      const el = en.target, end = +el.dataset.count, d = 1800;
+      setTimeout(() => {
+        const t0 = performance.now();
+        const tick = now => {
+          const p = Math.min(1, (now - t0) / d), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+          el.textContent = v + '+';
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }, 350);
+    }), { threshold: 1, rootMargin: '0px 0px -12% 0px' });
+    counters.forEach(el => cio.observe(el));
   }
 })();
