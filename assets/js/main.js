@@ -222,38 +222,117 @@
     { n: 'Stéphane Zanoni', r: 'Chief Technology Officer at Kairos', id: 'stephane-zanoni', v: '1096796141', li: 'stephanezanoni' },
     { n: 'Paul Goode', r: 'CEO at Glucotrack, Inc.', id: 'paul-goode', v: '1158478436', li: 'paulgoodeglucotrack' }
   ];
-  const track = $('.rv-track');
-  if (track) {
-    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    track.innerHTML = reviews.map(x => `
-      <article class="rv">
-        ${x.v
-          ? `<div class="rv-card"><img src="assets/img/reviews/${x.id}-video.webp" alt="" loading="lazy"><button class="rv-play" data-v="${x.v}" aria-label="Play video review from ${esc(x.n)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z"/></svg></button></div>`
-          : `<div class="rv-card rv-quote"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M0 26V15.3C0 6.9 4.5 1.8 13.2 0l1.4 3.9C10 5.3 7.7 8 7.4 12.2h6.3V26H0zm19.6 0V15.3C19.6 6.9 24.1 1.8 32.8 0l1.2 3.9c-4.6 1.4-6.9 4.1-7.2 8.3h6.3V26H19.6z"/></svg><p>${esc(x.q)}</p></div>`}
-        <div class="rv-who"><img src="assets/img/reviews/${x.id}.webp" alt="" loading="lazy" width="36" height="36">
-          <b>${esc(x.n)} <a href="https://www.linkedin.com/in/${x.li}/" target="_blank" rel="noopener" aria-label="${esc(x.n)} on LinkedIn">in</a></b>
-          <span>${esc(x.r)}</span></div>
-      </article>`).join('');
+  const loop = $('.rv-loop');
+  if (loop) {
+    const track = $('.rv-track', loop);
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const who = x => `<div class="rv-who"><img src="assets/img/reviews/${x.id}.webp" alt="" loading="lazy" width="44" height="44">
+        <b>${esc(x.n)} <a href="https://www.linkedin.com/in/${x.li}/" target="_blank" rel="noopener" aria-label="${esc(x.n)} on LinkedIn">in</a></b>
+        <span>${esc(x.r)}</span></div>`;
+    const card = x => x.v
+      ? `<article class="rv rv-video" data-v="${x.v}" tabindex="0" aria-label="Video review from ${esc(x.n)}, ${esc(x.r)}">
+          <img class="rv-poster" src="assets/img/reviews/${x.id}-video.webp" alt="" loading="lazy">
+          <span class="rv-play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg></span>
+          <span class="rv-name" aria-hidden="true">${esc(x.n)}</span>
+          <button type="button" class="rv-sound" aria-pressed="false" aria-label="Turn sound on">
+            <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>
+            <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          </button>
+          ${who(x)}
+        </article>`
+      : `<article class="rv rv-quote">
+          <svg viewBox="0 0 34 26" aria-hidden="true"><path d="M0 26V15.3C0 6.9 4.5 1.8 13.2 0l1.4 3.9C10 5.3 7.7 8 7.4 12.2h6.3V26H0zm19.6 0V15.3C19.6 6.9 24.1 1.8 32.8 0l1.2 3.9c-4.6 1.4-6.9 4.1-7.2 8.3h6.3V26H19.6z"/></svg>
+          <p>${esc(x.q)}</p>
+          ${who(x)}
+        </article>`;
+    const set = reviews.map(card).join('');
+    // two identical sets → translateX(-50%) loops seamlessly; the copy is hidden from assistive tech
+    track.innerHTML = `<div class="rv-set">${set}</div><div class="rv-set" aria-hidden="true">${set}</div>`;
+    // the copy stays hoverable but out of the tab order
+    $$('.rv-set:last-child a, .rv-set:last-child button, .rv-set:last-child [tabindex]', track).forEach(n => n.setAttribute('tabindex', '-1'));
+    loop.style.setProperty('--rv-dur', `${reviews.length * 6.5}s`);
 
-    track.addEventListener('click', e => {
-      const b = e.target.closest('.rv-play');
-      if (!b) return;
-      const card = b.parentElement;
-      card.classList.add('playing');
-      card.innerHTML = `<iframe src="https://player.vimeo.com/video/${b.dataset.v}?autoplay=1&title=0&byline=0&portrait=0&dnt=1&playsinline=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Video review"></iframe>`;
+    const vimeo = (frame, method, value) => {
+      try { frame.contentWindow.postMessage(JSON.stringify(value === undefined ? { method } : { method, value }), 'https://player.vimeo.com'); } catch {}
+    };
+    // the iframe is sized to "cover" the 9:16 card using the poster's proportions
+    const start = (el) => {
+      if (el.querySelector('.rv-frame')) return;
+      const img = $('.rv-poster', el);
+      const ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 9 / 16;
+      const w = el.clientWidth, h = el.clientHeight;
+      let fw = w, fh = w / ratio;
+      if (fh < h) { fh = h; fw = h * ratio; }
+      const f = document.createElement('iframe');
+      f.className = 'rv-frame';
+      f.title = 'Video review';
+      f.allow = 'autoplay; fullscreen; picture-in-picture';
+      f.style.width = `${Math.ceil(fw) + 2}px`;
+      f.style.height = `${Math.ceil(fh) + 2}px`;
+      f.src = `https://player.vimeo.com/video/${el.dataset.v}?autoplay=1&muted=1&loop=1&controls=0&title=0&byline=0&portrait=0&dnt=1&playsinline=1&autopause=0`;
+      // reveal the video only once Vimeo reports it is actually playing; until then the poster stays
+      f.addEventListener('load', () => { vimeo(f, 'addEventListener', 'play'); vimeo(f, 'addEventListener', 'playing'); });
+      el.insertBefore(f, img.nextSibling);
+    };
+    const stop = (el) => {
+      el.classList.remove('playing', 'active');
+      const f = el.querySelector('.rv-frame');
+      const snd = $('.rv-sound', el);
+      snd.setAttribute('aria-pressed', 'false'); snd.setAttribute('aria-label', 'Turn sound on');
+      if (f) setTimeout(() => { if (!el.classList.contains('active') && !el.matches(':hover')) f.remove(); }, 450);
+    };
+
+    window.addEventListener('message', e => {
+      if (!/^https:\/\/player\.vimeo\.com$/.test(e.origin)) return;
+      let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+      if (!d || (d.event !== 'play' && d.event !== 'playing' && d.event !== 'timeupdate')) return;
+      const f = $$('.rv-frame', track).find(x => x.contentWindow === e.source);
+      if (f) f.closest('.rv').classList.add('playing');
     });
 
-    const prev = $('.rv-arrow[data-dir="-1"]'), next = $('.rv-arrow[data-dir="1"]');
-    const upd = () => {
-      prev.disabled = track.scrollLeft < 4;
-      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-    };
-    $$('.rv-arrow').forEach(b => b.addEventListener('click', () => {
-      track.scrollBy({ left: +b.dataset.dir * Math.max(280, track.clientWidth * .8), behavior: reduced ? 'auto' : 'smooth' });
-    }));
-    track.addEventListener('scroll', upd, { passive: true });
-    window.addEventListener('resize', upd);
-    upd();
+    let hovered = 0;
+    const pause = (on) => loop.classList.toggle('paused', on || !!loop.querySelector('.rv.active'));
+    const live = $$('.rv', track);
+    live.forEach(el => {
+      el.addEventListener('mouseenter', () => { hovered++; pause(true); if (el.dataset.v) start(el); });
+      el.addEventListener('mouseleave', () => { hovered = Math.max(0, hovered - 1); if (el.dataset.v) stop(el); pause(hovered > 0); });
+    });
+    // keyboard + touch: focus / tap a video card to play it, tap again (or elsewhere) to stop
+    $$('.rv-video', track).forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.closest('a, .rv-sound') || window.matchMedia('(hover: hover)').matches) return;
+        const on = !el.classList.contains('active');
+        $$('.rv.active', track).forEach(o => o !== el && stop(o));
+        if (on) { el.classList.add('active'); start(el); } else stop(el);
+        pause(on);
+      });
+      el.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === el) {
+          e.preventDefault();
+          const on = !el.classList.contains('active');
+          if (on) { el.classList.add('active'); start(el); } else stop(el);
+          pause(on);
+        }
+      });
+    });
+    document.addEventListener('click', e => {
+      if (e.target.closest('.rv-video')) return;
+      $$('.rv.active', track).forEach(stop); pause(hovered > 0);
+    });
+
+    track.addEventListener('click', e => {
+      const b = e.target.closest('.rv-sound');
+      if (!b) return;
+      e.stopPropagation();
+      const el = b.closest('.rv'), f = el.querySelector('.rv-frame');
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+      if (!f) { start(el); return; }
+      vimeo(f, 'setMuted', !on);
+      vimeo(f, 'setVolume', on ? 1 : 0);
+      vimeo(f, 'play');
+    });
   }
 
   /* ---------- Contact form → opens the visitor's mail app ---------- */
