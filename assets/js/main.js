@@ -397,37 +397,50 @@
     update();
   }
 
-  /* ---------- swipe-letters hover on every link and button label ---------- */
-  const SWIPE = '.btn, .lnk, .nav-btn, .hdr-cta, .chal-cta, .dd-grp a, .dd-feat em, .mnav a, .ftr-col a, .ftr-bot > a, .people a, .page-rail a, .lc-rail a';
-  const splitText = (node) => {
-    const text = node.nodeValue;
-    if (!text.trim()) return;
-    const frag = document.createDocumentFragment();
-    const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text.trim();
-    const sw = document.createElement('span'); sw.className = 'sw'; sw.setAttribute('aria-hidden', 'true');
-    [...text.trim()].forEach((ch, i) => {
-      const c = document.createElement('span'); c.className = 'sw-c';
-      const inner = document.createElement('span');
-      const glyph = ch === ' ' ? ' ' : ch;
-      inner.textContent = glyph; inner.dataset.c = glyph; inner.style.setProperty('--i', i);
-      c.appendChild(inner); sw.appendChild(c);
-    });
-    frag.append(sr, sw);
-    node.replaceWith(frag);
+  /* ---------- decrypted-text hover: letters scramble, then resolve left to right ---------- */
+  const DX = '.btn, .lnk, .chal-cta, .ftr-col a, .ftr-bot > a, .people a';
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*+=?';
+  const rnd = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+  const escHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const decrypt = (el) => {
+    const dx = el._dx;
+    if (!dx || el._dxRun || reduced) return;
+    el._dxRun = true;
+    const text = dx.dataset.text, len = text.length;
+    dx.style.width = `${dx.getBoundingClientRect().width}px`;       // no layout jitter while scrambling
+    const step = Math.max(1, Math.ceil(len / 14));                   // ~14 ticks whatever the length
+    let shown = 0;
+    const tick = () => {
+      if (shown >= len) { dx.textContent = text; dx.style.width = ''; el._dxRun = false; return; }
+      let out = escHtml(text.slice(0, shown));
+      let enc = '';
+      for (let i = shown; i < len; i++) enc += text[i] === ' ' ? ' ' : rnd();
+      dx.innerHTML = `${out}<span class="dx-enc">${escHtml(enc)}</span>`;
+      shown += step;
+      setTimeout(tick, 42);
+    };
+    tick();
   };
-  const swipe = (root = document) => {
-    $$(SWIPE, root).concat(root.matches && root.matches(SWIPE) ? [root] : []).forEach(el => {
-      if (el.classList.contains('sw-host')) return;
-      el.classList.add('sw-host');
-      // the label is the first meaningful text: direct text nodes, or the text inside <b>
-      const target = el.querySelector(':scope > b') || el;
-      [...target.childNodes].filter(n => n.nodeType === 3).forEach(splitText);
+  const dxSetup = (root = document) => {
+    const els = $$(DX, root);
+    if (root.matches && root.matches(DX)) els.push(root);
+    els.forEach(el => {
+      if (el._dx || el.closest('.hdr')) return;                       // the navbar keeps plain text
+      const node = [...el.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim());
+      if (!node) return;
+      const text = node.nodeValue.trim();
+      const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text;
+      const dx = document.createElement('span'); dx.className = 'dx'; dx.setAttribute('aria-hidden', 'true');
+      dx.dataset.text = text; dx.textContent = text;
+      node.replaceWith(sr, dx);
+      el._dx = dx;
+      el.addEventListener('mouseenter', () => decrypt(el));
+      el.addEventListener('focus', () => decrypt(el));
     });
   };
-  swipe();
-  // content rendered later (How we think panels) gets the effect too
+  dxSetup();
   const hwp = $('#hw-panel');
-  if (hwp) new MutationObserver(() => swipe(hwp)).observe(hwp, { childList: true });
+  if (hwp) new MutationObserver(() => dxSetup(hwp)).observe(hwp, { childList: true });
 
   /* ---------- page progress rail: Services → FAQ ---------- */
   const prail = $('.page-rail');
