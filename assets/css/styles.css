@@ -146,6 +146,7 @@ h1, h2, h3, h4, p { margin: 0; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overflow: clip;            /* clips without becoming a scroll container */
   min-height: 100vh;
   min-height: 100svh;
   padding-top: var(--hdr-h);
@@ -199,8 +200,17 @@ h1, h2, h3, h4, p { margin: 0; }
   animation: rise 1.2s cubic-bezier(.2, .7, .2, 1) both .1s;
 }
 /* live WebGL canvas: a bit wider than its column so the building can turn freely */
-.scene-canvas { position: absolute; top: 0; bottom: 0; left: -14%; right: calc(var(--side) * -1); width: calc(114% + var(--side)); height: 100%; display: block; opacity: 0; transition: opacity .9s ease; cursor: grab; touch-action: pan-y; outline: none; }
+.scene-canvas { position: absolute; top: 0; bottom: 0; left: -14%; right: 0; width: 114%; height: 100%; display: block; opacity: 0; transition: opacity .9s ease; cursor: grab; touch-action: pan-y; outline: none; }
 .hero-scene.is-live .scene-canvas { opacity: 1; }
+/* with WebGL the poster never shows (it sits differently from the live model); a quiet loader holds the space */
+.has-3d .scene-poster { visibility: hidden; animation: none; }
+.scene-loading { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: none; align-items: center; gap: 10px; margin: 0; font-size: 13px; color: var(--hero-mute); transition: opacity .5s ease; }
+.has-3d .scene-loading { display: flex; }
+.scene-loading span { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .18); border-top-color: #a98bff; animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hero-scene.is-live .scene-loading { opacity: 0; pointer-events: none; }
+.hero-scene.no-3d .scene-poster { visibility: visible; }
+.hero-scene.no-3d .scene-loading { display: none; }
 .hero-scene.is-live .scene-poster { opacity: 0; pointer-events: none; }
 
 .scene-ui { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease .3s; }

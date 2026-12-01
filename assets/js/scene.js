@@ -38,7 +38,8 @@ function webglOK() {
 }
 
 async function init() {
-  if (!host || !webglOK()) return;
+  if (!host) return;
+  if (!webglOK()) { host.classList.add('no-3d'); return; }
 
   /* ---------- renderer ---------- */
   const canvas = document.createElement('canvas');
@@ -268,12 +269,14 @@ async function init() {
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) wake(); }, { threshold: 0.05 }).observe(hero);
   new ResizeObserver(() => { fit(); if (current === 'all' && !dragging) setView(VIEWS.all, true); wake(); }).observe(host);
 
-  renderer.render(scene, camera);
-  // compile, then reveal and fade out the poster image
+  // compile, size to the final layout, render, then reveal
   await renderer.compileAsync?.(scene, camera);
+  await new Promise(r => requestAnimationFrame(r));
+  fit(); setView(VIEWS.all, true);
   renderer.render(scene, camera);
+  await new Promise(r => requestAnimationFrame(r));
   host.classList.add('is-live');
   wake();
 }
 
-init().catch(err => { console.warn('3D scene unavailable, keeping the static image.', err); });
+init().catch(err => { host && host.classList.add('no-3d'); console.warn('3D scene unavailable, showing the static image.', err); });
