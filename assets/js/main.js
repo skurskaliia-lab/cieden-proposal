@@ -1,0 +1,296 @@
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ARROW = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
+
+  /* ---------- footer logo = header logo ---------- */
+  const ftrLogo = $('.ftr .logo');
+  if (ftrLogo) ftrLogo.innerHTML = $('.hdr .logo').innerHTML;
+
+  /* ---------- header ---------- */
+  const hdr = $('.hdr');
+  const onScroll = () => hdr.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const ddBtns = $$('.nav-btn[aria-controls]');
+  const closeAll = (except) => ddBtns.forEach(b => b !== except && b.setAttribute('aria-expanded', 'false'));
+  ddBtns.forEach(btn => {
+    const item = btn.parentElement;
+    let t;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      closeAll(btn);
+      btn.setAttribute('aria-expanded', String(!open));
+    });
+    item.addEventListener('mouseenter', e => {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(t); closeAll(btn); btn.setAttribute('aria-expanded', 'true');
+    });
+    item.addEventListener('mouseleave', () => { t = setTimeout(() => btn.setAttribute('aria-expanded', 'false'), 120); });
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav-item')) closeAll(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = ddBtns.find(b => b.getAttribute('aria-expanded') === 'true');
+    closeAll(); open && open.focus();
+  });
+  $$('.dd a').forEach(a => a.addEventListener('click', () => closeAll()));
+
+  const burger = $('.burger'), mnav = $('#mnav');
+  burger.addEventListener('click', () => {
+    const open = burger.getAttribute('aria-expanded') === 'true';
+    burger.setAttribute('aria-expanded', String(!open));
+    burger.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
+    mnav.hidden = open;
+  });
+  $$('#mnav a').forEach(a => a.addEventListener('click', () => {
+    burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu'); mnav.hidden = true;
+  }));
+
+  /* ---------- hero: gentle pointer parallax on the building ---------- */
+  const hero = $('.hero'), scene = $('.hero-scene img');
+  if (!reduced && scene && window.matchMedia('(hover: hover) and (min-width: 901px)').matches) {
+    let raf = 0;
+    hero.addEventListener('pointermove', e => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = hero.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5;
+        const y = (e.clientY - r.top) / r.height - .5;
+        scene.style.setProperty('--px', `${(-x * 14).toFixed(1)}px`);
+        scene.style.setProperty('--py', `${(-y * 10).toFixed(1)}px`);
+      });
+    });
+    hero.addEventListener('pointerleave', () => { scene.style.setProperty('--px', '0px'); scene.style.setProperty('--py', '0px'); });
+  }
+
+  /* ---------- "Where can we help?" rows preselect the situation in the form ---------- */
+  $$('.chal-row[data-situation]').forEach(a => a.addEventListener('click', () => {
+    const r = $(`.sit input[value="${a.dataset.situation}"]`);
+    if (r) r.checked = true;
+  }));
+
+  /* ---------- AI lab: 4 phases ---------- */
+  const lab = $('[data-lab]');
+  if (lab) {
+    const caps = [
+      'We start with one task, described the way your users talk about it.',
+      'AI turns three different ways to do it into clickable prototypes. A designer reviews each one.',
+      'Your users try each prototype on realistic data.',
+      'Together we pick the flow that worked best and build it.'
+    ];
+    const steps = $$('.lab-steps li', lab), cap = $('.lab-cap', lab);
+    let cur = 0, holdUntil = 0, visible = false;
+    const set = (i, held = false) => {
+      cur = i;
+      lab.className = `lab ph${i}${held ? ' held' : ''}`;
+      steps.forEach((li, n) => {
+        li.className = n < i ? 'done' : n === i ? 'cur' : '';
+        $('button', li).setAttribute('aria-current', n === i ? 'step' : 'false');
+      });
+      cap.textContent = caps[i];
+    };
+    steps.forEach((li, n) => $('button', li).addEventListener('click', () => { holdUntil = Date.now() + 9000; set(n, true); }));
+    if (reduced) set(3, true);
+    else {
+      set(0);
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: .35 }).observe(lab);
+      setInterval(() => {
+        if (!visible || lab.matches(':hover') || Date.now() < holdUntil) return;
+        set((cur + 1) % 4);
+      }, 3200);
+    }
+  }
+
+  /* ---------- How we think: interactive panels ---------- */
+  const panel = $('#hw-panel');
+  if (panel) {
+    const st = { t: 0, role: 'pm', f: 0, s: 1 };
+    const cap = (name, sub, href) =>
+      `<div class="hw-cap"><span class="hw-case"><b>${name}</b> · ${sub}</span><a class="lnk" href="${href}" target="_blank" rel="noopener">Read the case${ARROW}</a></div>`;
+    const road = [
+      { name: 'Online booking', col: 0, note: 'Front-desk staff asked for it most. It reuses the existing calendar, so it ships first.', v: 'High', e: 'Low' },
+      { name: 'Visit reminders', col: 0, note: 'Fewer no-shows for every clinic, built on the same booking data.', v: 'High', e: 'Low' },
+      { name: 'Lab results inbox', col: 1, note: 'Doctors need it daily, but it depends on lab integrations, so it follows booking.', v: 'High', e: 'Medium' },
+      { name: 'Custom reports', col: 2, note: 'Only admins asked for it. A spreadsheet export covers the need for now.', v: 'Medium', e: 'High' }
+    ];
+    const views = [
+      () => cap('Interior Design', 'Interview and mockup', 'https://cieden.com/interior-design-project-management-software') +
+        `<div class="hw-c hw-q"><span class="hw-lb">Interview notes · Project manager</span><p>“Clients should never see our purchase price or supplier notes. They need their price and a way to approve.”</p></div>
+        <div class="hw-c" style="display:flex;flex-direction:column;gap:16px">
+          <div class="hw-head"><div><b>Oak dining table</b><div class="hw-mt">Living room · Selection 4 of 12</div></div>
+            <div class="hw-seg" role="group" aria-label="View as">
+              <button type="button" data-role="pm" class="${st.role === 'pm' ? 'on' : ''}" aria-pressed="${st.role === 'pm'}">Project manager</button>
+              <button type="button" data-role="client" class="${st.role === 'client' ? 'on' : ''}" aria-pressed="${st.role === 'client'}">Client</button>
+            </div></div>
+          ${st.role === 'pm'
+            ? `<div class="hw-rows"><div><span>Purchase price</span><b>$1,240</b></div><div><span>Client price</span><b>$1,690</b></div><div><span>Status</span><span class="hw-chip">Awaiting client</span></div></div>
+               <div class="hw-note"><b>Internal note</b> Supplier lead time is 6 weeks. Confirm before the client approves.</div>`
+            : `<div class="hw-rows"><div><span>Your price</span><b>$1,690</b></div><div><span>Delivery</span><b>6–8 weeks</b></div></div>
+               <div class="hw-btns"><span class="hw-btn hw-btn-p">Approve selection</span><span class="hw-btn">Request a change</span></div>`}
+        </div>`,
+      () => cap('Clinicmaster', 'Competitor analysis', 'https://cieden.com/article-enterprise-emr') +
+        `<div class="hw-cmp">
+          <div class="hw-c hw-scr"><span class="hw-lb">Competitor A</span><div class="hw-cal"><i></i><i></i><i class="hl"></i><i></i><i></i><i></i></div><span class="hw-pin">1</span><span class="hw-mt">Rescheduling sits inside the edit form</span></div>
+          <div class="hw-c hw-scr"><span class="hw-lb">Competitor B</span><div class="hw-cal"><i></i><i class="hl"></i><i></i><i></i><i></i><i></i></div><span class="hw-pin">2</span><span class="hw-mt">A separate screen, 3 steps away</span></div>
+        </div>
+        <div class="hw-c hw-q"><span class="hw-lb">Designer note · Decision</span><p>Both tools hide rescheduling. Front-desk staff move appointments all day, so we put it on the calendar card itself.</p></div>`,
+      () => {
+        const col = (c, lb) => `<div class="hw-col"><span class="hw-lb">${lb}</span>${road.map((r, i) => r.col === c
+          ? `<button type="button" class="hw-f${st.f === i ? ' on' : ''}" data-f="${i}" aria-pressed="${st.f === i}">${r.name}</button>` : '').join('')}</div>`;
+        const r = road[st.f];
+        return cap('Clinicmaster', 'Product roadmap', 'https://cieden.com/article-enterprise-emr') +
+          `<div class="hw-road">${col(0, 'Now')}${col(1, 'Next')}${col(2, 'Later')}</div>
+          <div class="hw-c hw-q"><span class="hw-lb">Team note · ${r.name}</span><p>${r.note}</p><div class="hw-score"><span>User value <b>${r.v}</b></span><span>Effort <b>${r.e}</b></span></div></div>`;
+      },
+      () => {
+        const s = st.s, li = (n, label) => `<li class="${s > n ? 'done' : s === n ? 'cur' : ''}"><span class="dot" aria-hidden="true"></span>${label}</li>`;
+        const actions = s === 1
+          ? `<button type="button" class="hw-btn hw-btn-p" data-s="next">Approve as advisor</button><span class="hw-btn">Return with a comment</span>`
+          : s === 2
+            ? `<button type="button" class="hw-btn hw-btn-p" data-s="next">Approve as principal</button><span class="hw-btn">Return with a comment</span>`
+            : `<span class="hw-chip hw-chip-ok">Approved</span><button type="button" class="hw-btn" data-s="reset">Replay scenario</button>`;
+        return cap('Way2B1', 'Budget approval prototype', 'https://cieden.com/wealth-management-ux-design') +
+          `<div class="hw-c" style="display:flex;flex-direction:column;gap:16px">
+            <div class="hw-head" style="align-items:start"><div><b>Family travel, Q3</b><div class="hw-mt">Expense · Submitted by the family office</div></div><b style="font-size:22px;font-variant-numeric:tabular-nums">$8,400</b></div>
+            <div><div class="hw-mt" style="display:flex;justify-content:space-between"><span>Travel budget</span><span>$21,600 of $30,000</span></div><div class="hw-bar"><i style="width:72%"></i></div></div>
+            <ol class="hw-steps"><li class="done"><span class="dot" aria-hidden="true"></span>Submitted</li>${li(1, 'Advisor review')}${li(2, 'Principal approval')}</ol>
+            <div class="hw-btns">${actions}</div>
+          </div>
+          <p class="hw-mt" style="margin:0">Accountants and advisors checked this logic on realistic data before development.</p>`;
+      }
+    ];
+    const tabs = $$('.hw-tab');
+    const render = (focusSel) => {
+      panel.innerHTML = views[st.t]();
+      panel.setAttribute('aria-labelledby', tabs[st.t].id);
+      if (focusSel) { const el = $(focusSel, panel); el && el.focus({ preventScroll: true }); }
+    };
+    const selectTab = (i, focus) => {
+      st.t = i;
+      tabs.forEach((t, n) => {
+        t.classList.toggle('on', n === i);
+        t.setAttribute('aria-selected', String(n === i));
+        t.tabIndex = n === i ? 0 : -1;
+      });
+      if (focus) tabs[i].focus();
+      render();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => selectTab(i));
+      t.addEventListener('keydown', e => {
+        const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (k) { e.preventDefault(); selectTab((i + k + tabs.length) % tabs.length, true); }
+      });
+    });
+    panel.addEventListener('click', e => {
+      const role = e.target.closest('[data-role]'), f = e.target.closest('[data-f]'), s = e.target.closest('[data-s]');
+      if (role) { st.role = role.dataset.role; render(`[data-role="${st.role}"]`); }
+      else if (f) { st.f = +f.dataset.f; render(`[data-f="${st.f}"]`); }
+      else if (s) { st.s = s.dataset.s === 'next' ? Math.min(3, st.s + 1) : 1; render('[data-s]'); }
+    });
+    render();
+  }
+
+  /* ---------- Reviews ---------- */
+  const reviews = [
+    { n: 'Bruce Yang', r: 'Head of Product at Way2B1', id: 'bruce-yang', v: '1096796090', li: 'thebruceyang' },
+    { n: 'Mitchell Nick', r: 'Co-founder of RevvedUp', id: 'mitchell-nick', v: '1158476414', li: 'mitchnick' },
+    { n: 'Vlad Shlosberg', r: 'CEO at Foqal', id: 'vlad-shlosberg', v: '1096796109', li: 'vshlos' },
+    { n: 'Simran Butalia', r: 'VP Engineering at BeBop Technology', id: 'simran-butalia', q: 'They have a great sense of UX. They understand not only the business requirements of a product but also its creative vision.', li: 'sbutalia' },
+    { n: 'Marcelo Fujimoto', r: 'Co-founder & CEO at Tandom', id: 'marcelo-fujimoto', v: '1158472987', li: 'marcelofujimoto' },
+    { n: 'Lina Forcier', r: 'CEO & Co-Founder at Factually Health', id: 'lina-forcier', v: '1096796082', li: 'linaforcier' },
+    { n: 'Annie Do', r: 'Lead of Health Initiatives at Factually Health', id: 'annie-do', v: '1096796149', li: 'annie-do-1893b6149' },
+    { n: 'Rob Reinhardt', r: 'Senior Manager, Product Design at Apollo.io', id: 'rob-reinhardt', q: 'For over three years, the Cieden team has been a reliable partner in our global environment, consistently helping us move the needle on key initiatives.', li: 'robreinhardt' },
+    { n: 'Nader Amiri', r: 'Founder of el Grocer', id: 'nader-amiri', q: 'The new design has contributed to a significant increase in conversions. The team is creative, helpful, and highly motivated, qualities that have led to an expanded role.', li: 'nader-amiri-0545349' },
+    { n: 'Lukasz Siemaszko', r: 'Head of Digital Product at Lykon', id: 'lukasz-siemaszko', v: '1096796118', li: 'lukaszsiemaszko' },
+    { n: 'Victoria George', r: 'VP of Product at Kairos', id: 'victoria-george', v: '1096796129', li: 'victoriawhaley' },
+    { n: 'Michael Segal', r: 'CEO of Skylight', id: 'michael-segal', q: 'Their ability to work quickly and follow instructions is impressive. Following an effective workflow, Cieden meets deadlines and produces satisfying deliverables.', li: 'michaelsegal' },
+    { n: 'Stéphane Zanoni', r: 'Chief Technology Officer at Kairos', id: 'stephane-zanoni', v: '1096796141', li: 'stephanezanoni' },
+    { n: 'Paul Goode', r: 'CEO at Glucotrack, Inc.', id: 'paul-goode', v: '1158478436', li: 'paulgoodeglucotrack' }
+  ];
+  const track = $('.rv-track');
+  if (track) {
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    track.innerHTML = reviews.map(x => `
+      <article class="rv">
+        ${x.v
+          ? `<div class="rv-card"><img src="assets/img/reviews/${x.id}-video.webp" alt="" loading="lazy"><button class="rv-play" data-v="${x.v}" aria-label="Play video review from ${esc(x.n)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z"/></svg></button></div>`
+          : `<div class="rv-card rv-quote"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M0 26V15.3C0 6.9 4.5 1.8 13.2 0l1.4 3.9C10 5.3 7.7 8 7.4 12.2h6.3V26H0zm19.6 0V15.3C19.6 6.9 24.1 1.8 32.8 0l1.2 3.9c-4.6 1.4-6.9 4.1-7.2 8.3h6.3V26H19.6z"/></svg><p>${esc(x.q)}</p></div>`}
+        <div class="rv-who"><img src="assets/img/reviews/${x.id}.webp" alt="" loading="lazy" width="36" height="36">
+          <b>${esc(x.n)} <a href="https://www.linkedin.com/in/${x.li}/" target="_blank" rel="noopener" aria-label="${esc(x.n)} on LinkedIn">in</a></b>
+          <span>${esc(x.r)}</span></div>
+      </article>`).join('');
+
+    track.addEventListener('click', e => {
+      const b = e.target.closest('.rv-play');
+      if (!b) return;
+      const card = b.parentElement;
+      card.classList.add('playing');
+      card.innerHTML = `<iframe src="https://player.vimeo.com/video/${b.dataset.v}?autoplay=1&title=0&byline=0&portrait=0&dnt=1&playsinline=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Video review"></iframe>`;
+    });
+
+    const prev = $('.rv-arrow[data-dir="-1"]'), next = $('.rv-arrow[data-dir="1"]');
+    const upd = () => {
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    $$('.rv-arrow').forEach(b => b.addEventListener('click', () => {
+      track.scrollBy({ left: +b.dataset.dir * Math.max(280, track.clientWidth * .8), behavior: reduced ? 'auto' : 'smooth' });
+    }));
+    track.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    upd();
+  }
+
+  /* ---------- Contact form → opens the visitor's mail app ---------- */
+  const form = $('.cform');
+  if (form) {
+    const err = $('.form-err', form);
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = form.name.value.trim(), email = form.email.value.trim();
+      const okMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      form.name.setAttribute('aria-invalid', String(!name));
+      form.email.setAttribute('aria-invalid', String(!okMail));
+      if (!name || !okMail) {
+        err.textContent = !name ? 'Please add your name.' : 'Please add a valid work email.';
+        err.hidden = false;
+        (!name ? form.name : form.email).focus();
+        return;
+      }
+      err.hidden = true;
+      const sit = (form.querySelector('input[name="situation"]:checked') || {}).value;
+      const body = [`Name: ${name}`, `Email: ${email}`, sit ? `Situation: ${sit}` : '', '', form.message.value.trim()].filter((l, i) => l || i > 2).join('\n');
+      window.location.href = `mailto:hello@cieden.com?subject=${encodeURIComponent('Project details from ' + name)}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
+  /* ---------- reveal on scroll + stat counters ---------- */
+  if (!reduced && 'IntersectionObserver' in window) {
+    const targets = $$('main > section:not(.hero) .wrap > *, .wk, .phase, .stat');
+    targets.forEach(el => el.classList.add('rv-in'));
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('seen');
+      io.unobserve(en.target);
+    }), { rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(el => io.observe(el));
+
+    const cio = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      cio.unobserve(en.target);
+      const el = en.target, end = +el.dataset.count, t0 = performance.now(), d = 1200;
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / d), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+        el.textContent = v + '+';
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: .6 });
+    $$('[data-count]').forEach(el => cio.observe(el));
+  }
+})();
