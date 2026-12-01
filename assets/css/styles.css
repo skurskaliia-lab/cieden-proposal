@@ -93,7 +93,8 @@ h1, h2, h3, h4, p { margin: 0; }
 .hdr.light .mnav .btn { background: var(--ink); color: var(--white); }
 .hdr-in { height: var(--hdr-h); display: flex; align-items: center; gap: 24px; padding-inline: var(--side); max-width: 1600px; margin-inline: auto; }
 .logo { display: inline-flex; color: var(--hero-ink); }
-.logo svg { width: 115px; height: 32px; }
+.wordmark { display: inline-flex; align-items: baseline; font: 600 27px/1 var(--f-display); letter-spacing: -.02em; white-space: nowrap; }
+.wordmark i { font-style: normal; font-weight: 400; opacity: .9; margin-inline: .04em; }
 
 .nav { margin-inline: auto; }
 .nav-list { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
