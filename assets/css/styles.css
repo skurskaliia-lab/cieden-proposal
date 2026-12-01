@@ -186,18 +186,43 @@ h1, h2, h3, h4, p { margin: 0; }
 .hero-lead { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.6; color: var(--hero-mute); max-width: 470px; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 
-/* the building bleeds off the right edge and is sized by the viewport height */
-.hero-scene { position: relative; margin: 0; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: flex-end; }
-.hero-scene img {
-  width: auto;
+/* the building bleeds off the right edge; the area is sized by the viewport height */
+.hero-scene { position: relative; margin: 0; align-self: stretch; min-height: 0; }
+.scene-poster {
+  position: absolute;
+  top: 50%; right: clamp(-56px, -2vw, -12px);
+  width: auto; max-width: none;
   height: min(calc(100svh - var(--hdr-h) - 150px), 62vw * 1376 / 1654 * 1.06);
-  max-width: none;
-  margin-right: clamp(-56px, -2vw, -12px);
   filter: drop-shadow(0 40px 60px rgba(0, 0, 0, .45));
-  transform: translate3d(var(--px, 0), var(--py, 0), 0);
-  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+  transform: translate3d(var(--px, 0), calc(-50% + var(--py, 0px)), 0);
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .8s ease;
   animation: rise 1.2s cubic-bezier(.2, .7, .2, 1) both .1s;
 }
+/* live WebGL canvas: a bit wider than its column so the building can turn freely */
+.scene-canvas { position: absolute; top: 0; bottom: 0; left: -14%; right: calc(var(--side) * -1); width: calc(114% + var(--side)); height: 100%; display: block; opacity: 0; transition: opacity .9s ease; cursor: grab; touch-action: pan-y; outline: none; }
+.hero-scene.is-live .scene-canvas { opacity: 1; }
+.hero-scene.is-live .scene-poster { opacity: 0; pointer-events: none; }
+
+.scene-ui { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease .3s; }
+.hero-scene.is-live .scene-ui { opacity: 1; }
+.scene-ui > * { pointer-events: auto; }
+.floor-menu { position: absolute; right: var(--side); top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 10px; }
+.floor-menu button { position: relative; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(28, 28, 31, .55); color: rgba(245, 244, 248, .78); cursor: pointer; backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); transition: background .2s, color .2s, box-shadow .2s, transform .2s; }
+.floor-menu svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.floor-menu button span { position: absolute; right: calc(100% + 10px); top: 50%; translate: 6px -50%; white-space: nowrap; padding: 6px 10px; border-radius: 8px; background: #fff; color: var(--ink); font: 500 13px/1 var(--f-text); opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s; }
+.floor-menu button:hover span, .floor-menu button:focus-visible span { opacity: 1; translate: 0 -50%; }
+.floor-menu button:hover { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+.floor-menu button[aria-pressed="true"] { background: #fff; color: var(--violet); box-shadow: none; }
+.scene-hint { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; display: flex; align-items: center; gap: 8px; max-width: min(560px, 86%); padding: 7px 14px; border-radius: 999px; background: rgba(28, 28, 31, .6); backdrop-filter: blur(8px); font-size: 13px; line-height: 1.4; color: var(--hero-mute); text-align: left; pointer-events: none !important; }
+.scene-hint svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.scene-zoom { position: absolute; right: var(--side); bottom: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); backdrop-filter: blur(8px); }
+.scene-zoom button { width: 40px; height: 38px; border: 0; background: none; color: var(--hero-ink); font: 400 20px/1 var(--f-text); cursor: pointer; }
+.scene-zoom button + button { border-top: 1px solid rgba(255, 255, 255, .1); }
+.scene-zoom button:hover { background: rgba(255, 255, 255, .08); }
+.scene-tip { position: absolute; left: 0; top: 0; z-index: 3; max-width: 250px; padding: 12px 14px; border-radius: 12px; background: rgba(28, 28, 31, .92); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 16px 40px rgba(0, 0, 0, .4); backdrop-filter: blur(10px); pointer-events: none !important; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.45; color: var(--hero-mute); }
+.scene-tip[hidden] { display: none; }
+.scene-tip b { color: #fff; font: 600 15px/1.25 var(--f-display); }
+.scene-tip em { font-style: normal; color: #c8b6ff; font-weight: 500; margin-top: 2px; }
 @keyframes rise { from { opacity: 0; translate: 0 28px; scale: .97; } }
 .hero-copy > * { animation: fade-up .9s cubic-bezier(.2, .7, .2, 1) both; }
 .hero-copy > :nth-child(2) { animation-delay: .1s; }
@@ -509,8 +534,14 @@ h1, h2, h3, h4, p { margin: 0; }
   .hero-in { grid-template-columns: 1fr; padding: 40px var(--side) 0; gap: 8px; }
   .hero-copy { max-width: none; }
   .hero h1 { font-size: clamp(36px, 9.4vw, 56px); }
-  .hero-scene { justify-content: center; margin-inline: calc(var(--side) * -1); }
-  .hero-scene img { width: min(108%, 640px); height: auto; margin: 0 auto; }
+  .hero-scene { margin-inline: calc(var(--side) * -1); height: clamp(380px, 112vw, 620px); align-self: auto; }
+  .scene-poster { top: 50%; left: 50%; right: auto; height: auto; width: min(108%, 640px); transform: translate(-50%, -50%); }
+  .scene-canvas { left: 0; right: 0; width: 100%; }
+  .floor-menu { top: 12px; right: var(--side); translate: none; gap: 8px; }
+  .floor-menu button { width: 40px; height: 40px; }
+  .floor-menu button span { display: none; }
+  .scene-zoom { display: none; }
+  .scene-hint { bottom: 10px; font-size: 12px; max-width: calc(100% - 2 * var(--side)); }
   .hero-grid { left: -30%; right: -30%; height: 40%; }
   .hero-glow { background: radial-gradient(70% 40% at 55% 72%, rgba(124, 77, 255, .24), transparent 70%); }
   .hero-foot { grid-template-columns: 1fr; gap: 14px; }

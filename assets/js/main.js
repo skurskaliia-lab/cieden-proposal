@@ -71,23 +71,6 @@
     burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu'); mnav.hidden = true;
   }));
 
-  /* ---------- hero: gentle pointer parallax on the building ---------- */
-  const hero = $('.hero'), scene = $('.hero-scene img');
-  if (!reduced && scene && window.matchMedia('(hover: hover) and (min-width: 901px)').matches) {
-    let raf = 0;
-    hero.addEventListener('pointermove', e => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = hero.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - .5;
-        const y = (e.clientY - r.top) / r.height - .5;
-        scene.style.setProperty('--px', `${(-x * 14).toFixed(1)}px`);
-        scene.style.setProperty('--py', `${(-y * 10).toFixed(1)}px`);
-      });
-    });
-    hero.addEventListener('pointerleave', () => { scene.style.setProperty('--px', '0px'); scene.style.setProperty('--py', '0px'); });
-  }
-
   /* ---------- "Where can we help?" rows preselect the situation in the form ---------- */
   $$('.chal-row[data-situation]').forEach(a => a.addEventListener('click', () => {
     const r = $(`.sit input[value="${a.dataset.situation}"]`);
