@@ -116,8 +116,8 @@
   }
 
   /* ---------- How we think: interactive panels ---------- */
-  const panel = $('#hw-panel');
-  if (panel) {
+  const hwPanels = $$('.hwx-panel');
+  if (hwPanels.length) {
     const st = { t: 0, role: 'pm', f: 0, s: 1 };
     const cap = (name, sub, href) =>
       `<div class="hw-cap"><span class="hw-case"><b>${name}</b> · ${sub}</span><a class="lnk" href="${href}" target="_blank" rel="noopener">Read the case${ARROW}</a></div>`;
@@ -173,55 +173,28 @@
           <p class="hw-mt" style="margin:0">Accountants and advisors checked this logic on realistic data before development.</p>`;
       }
     ];
-    const tabs = $$('.hw-tab');
-    const render = (focusSel) => {
-      panel.innerHTML = views[st.t]();
-      panel.setAttribute('aria-labelledby', tabs[st.t].id);
-      if (focusSel) { const el = $(focusSel, panel); el && el.focus({ preventScroll: true }); }
+    // each step card has its own live panel
+    const render = (i, focusSel) => {
+      const el = hwPanels[i];
+      el.innerHTML = views[i]();
+      if (focusSel) { const f = $(focusSel, el); f && f.focus({ preventScroll: true }); }
     };
-    const selectTab = (i, focus) => {
-      st.t = i;
-      tabs.forEach((t, n) => {
-        t.classList.toggle('on', n === i);
-        t.setAttribute('aria-selected', String(n === i));
-        t.tabIndex = n === i ? 0 : -1;
-      });
-      if (focus) tabs[i].focus();
-      render();
-      if (typeof showLead === 'function') showLead(i);
-    };
-    // lead text for the active step, shown beside the panel
-    const lead = document.createElement('div');
-    lead.className = 'hw-lead'; lead.setAttribute('aria-live', 'polite');
-    panel.before(lead);
-    const showLead = (i) => {
-      lead.innerHTML = `<h3>${tabs[i].querySelector('h3').textContent}</h3><p>${tabs[i].querySelector('.hw-d p').textContent}</p>`;
-      tabs.forEach((t, n) => t.classList.toggle('done', n < i));
-    };
-    // steps play through on their own (CSS drives the bar); hovering pauses, a click hands control over
-    let auto = !reduced;
-    const hwBox = panel.closest('.hw');
-    const syncPause = (on) => hwBox.classList.toggle('paused', on);
-    hwBox.addEventListener('mouseenter', () => syncPause(true));
-    hwBox.addEventListener('mouseleave', () => syncPause(false));
-    new IntersectionObserver(([e]) => { if (!e.isIntersecting) syncPause(true); else if (!hwBox.matches(':hover')) syncPause(false); }, { threshold: 0.4 }).observe(hwBox);
-    if (!auto) hwBox.classList.add('manual');
-    tabs.forEach(t => t.addEventListener('animationend', () => { if (auto && t.classList.contains('on')) selectTab((st.t + 1) % tabs.length); }));
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => { auto = false; hwBox.classList.add('manual'); selectTab(i); });
-      t.addEventListener('keydown', e => {
-        const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-        if (k) { e.preventDefault(); selectTab((i + k + tabs.length) % tabs.length, true); }
+    hwPanels.forEach((el, i) => {
+      render(i);
+      el.addEventListener('click', e => {
+        const role = e.target.closest('[data-role]'), f = e.target.closest('[data-f]'), s = e.target.closest('[data-s]');
+        if (role) { st.role = role.dataset.role; render(i, `[data-role="${st.role}"]`); }
+        else if (f) { st.f = +f.dataset.f; render(i, `[data-f="${st.f}"]`); }
+        else if (s) { st.s = s.dataset.s === 'next' ? Math.min(3, st.s + 1) : 1; render(i, '[data-s]'); }
       });
     });
-    panel.addEventListener('click', e => {
-      const role = e.target.closest('[data-role]'), f = e.target.closest('[data-f]'), s = e.target.closest('[data-s]');
-      if (role) { st.role = role.dataset.role; render(`[data-role="${st.role}"]`); }
-      else if (f) { st.f = +f.dataset.f; render(`[data-f="${st.f}"]`); }
-      else if (s) { st.s = s.dataset.s === 'next' ? Math.min(3, st.s + 1) : 1; render('[data-s]'); }
-    });
-    render();
-    showLead(0);
+    // the side list follows the card in view; cards rise in as they arrive
+    const hwCards = $$('.hwx-card'), hwLinks = $$('.hwx-nav a');
+    const setOn = (i) => hwLinks.forEach((a, n) => a.classList.toggle('on', n === i));
+    const pickHw = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
+    const seenHw = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seenHw.unobserve(e.target); } }), { threshold: .2 });
+    hwCards.forEach(c => { pickHw.observe(c); seenHw.observe(c); });
+    if (reduced) hwCards.forEach(c => c.classList.add('seen'));
   }
 
   /* ---------- Reviews ---------- */
