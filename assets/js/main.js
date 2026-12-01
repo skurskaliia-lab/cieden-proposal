@@ -393,6 +393,7 @@
       wide = mobile ? W * .86 : Math.min(W * .62, 920);
       narrow = mobile ? W * .62 : Math.min(W * .3, 440);
       gap = mobile ? 12 : 20;
+      cdView.style.setProperty('--cd-wide', `${wide}px`);
     };
     measure();
     let pos = 0, target = 0, vel = 0, dragging = false, startX = 0, startPos = 0, lastX = 0, lastT = 0, moved = 0;
