@@ -78,7 +78,7 @@
   }));
 
   /* ---------- "Where can we help?" rows preselect the situation in the form ---------- */
-  $$('.chal-row[data-situation]').forEach(a => a.addEventListener('click', () => {
+  $$('[data-situation]').forEach(a => a.addEventListener('click', () => {
     const r = $(`.sit input[value="${a.dataset.situation}"]`);
     if (r) r.checked = true;
   }));
@@ -365,6 +365,17 @@
       const body = [`Name: ${name}`, `Email: ${email}`, sit ? `Situation: ${sit}` : '', '', form.message.value.trim()].filter((l, i) => l || i > 2).join('\n');
       window.location.href = `mailto:hello@cieden.com?subject=${encodeURIComponent('Project details from ' + name)}&body=${encodeURIComponent(body)}`;
     });
+  }
+
+  /* ---------- Where can we help: the side list follows the card in view ---------- */
+  const caps = $('.caps');
+  if (caps) {
+    const cards = $$('.cap', caps), links = $$('.caps-nav a', caps);
+    const setOn = (i) => { links.forEach((a, n) => a.classList.toggle('on', n === i)); cards.forEach((c, n) => c.classList.toggle('on', n === i)); };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
+    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: .3 });
+    cards.forEach(c => { io.observe(c); seen.observe(c); });
+    if (reduced) cards.forEach(c => c.classList.add('seen'));
   }
 
   /* ---------- Dot Button: every button gets a dot that grows into a fill on hover ---------- */

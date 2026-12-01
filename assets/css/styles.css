@@ -274,18 +274,51 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 /* ==========================================================================
    WHERE CAN WE HELP
    ========================================================================== */
-.chal { margin-top: 44px; border-top: 1px solid var(--line); }
-.chal-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 24px; padding: 30px 0; border-bottom: 1px solid var(--line); }
-.chal-q { font: 600 clamp(22px, 2.6vw, 34px)/1.2 var(--f-display); letter-spacing: -.02em; transition: color .2s; }
-.chal-arr { grid-row: 1; grid-column: 2; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--grey-200); transition: background .2s, color .2s, box-shadow .2s; }
-.chal-more { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
-.chal-more-in { min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 18px; }
 .chips span { padding: 7px 12px; background: var(--white); border-radius: 999px; font-size: 14px; box-shadow: inset 0 0 0 1px var(--line); }
-.chal-cta { font-weight: 600; font-size: 15px; color: var(--ink); white-space: nowrap; padding-top: 18px; padding-right: 76px; }
-.chal-row:hover .chal-more, .chal-row:focus-visible .chal-more { grid-template-rows: 1fr; }
-.chal-row:hover .chal-arr, .chal-row:focus-visible .chal-arr { background: var(--ink); color: var(--white); box-shadow: none; }
-.chal-row:hover .chal-arr .ic { transform: translateX(2px); }
+
+/* ---------- Where can we help: sticky intro + stacked problem cards ---------- */
+.caps { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+.caps-side { position: sticky; top: calc(var(--hdr-h) + 40px); display: flex; flex-direction: column; gap: 20px; min-height: calc(100vh - var(--hdr-h) - 120px); max-height: 640px; }
+.caps-h span { color: var(--grey-300); }
+.caps-nav { list-style: none; margin: auto 0 0; padding: 0; border-top: 1px solid var(--line); max-width: 360px; }
+.caps-nav li { border-bottom: 1px solid var(--line); }
+.caps-nav a { display: flex; align-items: center; gap: 12px; padding: 16px 0; font-size: 15px; font-weight: 500; color: var(--grey-400); transition: color .25s; }
+.caps-nav a::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--grey-200); transition: background .25s; }
+.caps-nav a.on, .caps-nav a:hover { color: var(--ink); }
+.caps-nav a.on::before { background: var(--ink); }
+.caps-cards { display: flex; flex-direction: column; gap: 20px; }
+.cap { position: relative; isolation: isolate; min-height: min(680px, calc(100vh - var(--hdr-h) - 60px)); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 32px; border-radius: 22px; overflow: hidden; background: var(--ink); color: #f4f4f4; box-shadow: 0 0 0 1px rgba(28, 28, 31, .08); }
+.cap-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: .32; filter: grayscale(1) contrast(1.05); transform: scale(1.06); transition: transform 1.6s cubic-bezier(.2, .7, .2, 1); }
+.cap.on .cap-bg { transform: none; }
+.cap::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(28, 28, 31, .35) 0%, rgba(28, 28, 31, .55) 45%, rgba(28, 28, 31, .96) 100%); }
+.cap-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.cap-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: rgba(28, 28, 31, .5); box-shadow: inset 0 0 0 1px rgba(244, 244, 244, .22); }
+.cap-ic svg { width: 24px; height: 24px; fill: none; stroke: #f4f4f4; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cap-lb { font-size: 14px; font-weight: 500; color: var(--grey-200); padding-top: 4px; }
+.cap-body { display: flex; flex-direction: column; gap: 18px; }
+.cap-body h3 { font: 600 clamp(26px, 2.6vw, 36px)/1.12 var(--f-display); letter-spacing: -.02em; max-width: 20ch; }
+.cap-q { font-size: 17px; line-height: 1.55; color: #f4f4f4; max-width: 52ch; }
+.cap-q span { color: var(--grey-200); }
+.cap-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; padding-top: 18px; border-top: 1px solid rgba(244, 244, 244, .14); }
+.cap-k { display: block; font-size: 13px; font-weight: 500; color: var(--grey-300); margin-bottom: 12px; }
+.cap-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cap-chips li { padding: 6px 11px; border-radius: 999px; font-size: 13.5px; box-shadow: inset 0 0 0 1px rgba(244, 244, 244, .24); }
+.cap-cols p { font-size: 15.5px; line-height: 1.5; color: #f4f4f4; }
+.cap .lnk.cap-cta, .cap .lnk.cap-cta:hover { color: #f4f4f4; align-self: flex-start; }
+.cap .lnk.cap-cta { color: var(--grey-200); }
+/* content rises in as each card arrives */
+.cap-body > * { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
+.cap-body > :nth-child(2) { transition-delay: .06s; } .cap-body > :nth-child(3) { transition-delay: .12s; } .cap-body > :nth-child(4) { transition-delay: .18s; }
+.cap.seen .cap-body > * { opacity: 1; transform: none; }
+@media (max-width: 900px) {
+  .caps { grid-template-columns: 1fr; gap: 32px; }
+  .caps-side { position: static; min-height: 0; max-height: none; }
+  .caps-nav { display: none; }
+  .cap { min-height: 0; padding: 22px; }
+  .cap-cols { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .cap-body > * { opacity: 1; transform: none; } }
 
 /* ==========================================================================
    WHY CIEDEN
@@ -696,11 +729,8 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
   .flow-ui { min-height: 90px; }
   .hw-cmp, .hw-road { grid-template-columns: 1fr; }
   .phases { grid-template-columns: 1fr; }
-  .chal-more { grid-template-rows: 1fr; }
-  .chal-cta { padding-right: 0; padding-top: 4px; }
   .lab-flows .flow-ui { min-height: 60px; }
   .flow { min-height: 120px; }
-  .chal-arr { width: 44px; height: 44px; }
   .ftr-top { grid-template-columns: 1fr 1fr; }
   .ftr-brand { grid-column: 1 / -1; }
   .social { margin-left: 0; width: 100%; }
