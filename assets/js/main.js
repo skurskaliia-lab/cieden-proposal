@@ -22,7 +22,7 @@
   const syncHeader = () => {
     ticking = false;
     hdr.classList.toggle('scrolled', window.scrollY > 8);
-    const y = hdr.offsetHeight - 1;
+    const hr = hdr.getBoundingClientRect(); const y = hr.top + Math.min(hr.height, 60) / 2;
     const z = zones.find(z => { const r = z.el.getBoundingClientRect(); return r.top <= y && r.bottom > y; }) || zones[0];
     if (z === current) return;
     current = z;
@@ -36,7 +36,13 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
 
+  const scrim = document.createElement('div');
+  scrim.className = 'nav-scrim';
+  document.body.appendChild(scrim);
   const ddBtns = $$('.nav-btn[aria-controls]');
+  new MutationObserver(() => scrim.classList.toggle('on', ddBtns.some(b => b.getAttribute('aria-expanded') === 'true')))
+    .observe(document.querySelector('.nav'), { subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
+  scrim.addEventListener('click', () => ddBtns.forEach(b => b.setAttribute('aria-expanded', 'false')));
   const closeAll = (except) => ddBtns.forEach(b => b !== except && b.setAttribute('aria-expanded', 'false'));
   ddBtns.forEach(btn => {
     const item = btn.parentElement;
