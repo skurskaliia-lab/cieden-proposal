@@ -671,10 +671,22 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 /* active project: no fill, a dot pops up after the name (same dot-to-text ratio as the buttons) */
 .pj-name b::before { content: ""; display: inline-block; width: 0; height: .36em; margin-right: 0; border-radius: 50%; background: currentColor; vertical-align: .16em; transform: scale(0); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), width .4s cubic-bezier(.4, 0, .2, 1), margin .4s cubic-bezier(.4, 0, .2, 1); }
 .pj-row.on .pj-name b::before { width: .36em; margin-right: .4em; transform: scale(1); }
+/* list height = image height (image column is 60% of the row, 4:3) */
+.pj { container-type: inline-size; }
+.pj-side .pj-list { display: flex; flex-direction: column; height: calc((100cqw - 56px) * .6 * .75); }
+.pj-side .pj-list li { flex: 1; display: flex; }
+.pj-side .pj-row { flex: 1; align-content: center; }
+.pj-m { display: none; }
 @media (max-width: 900px) {
   .pj { grid-template-columns: 1fr; gap: 24px; }
   .pj-preview { position: static; order: -1; }
   .pj-row { padding: 18px 0; }
+  .pj-preview { display: none; }
+  .pj-side .pj-list { height: auto; }
+  .pj-side .pj-list li { display: block; padding-bottom: 28px; }
+  .pj-name b::before { display: none; }
+  .pj-m { display: block; }
+  .pj-m .pj-art { aspect-ratio: 4 / 3; }
   }
 
 @media (max-width: 900px) {
