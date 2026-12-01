@@ -200,54 +200,25 @@
   </section>
 
   <!-- ========== AI IN PRACTICE ========== -->
-  <section id="ai" class="sec">
-    <div class="wrap">
-      <div class="split-head">
-        <div>
-          <span class="eyebrow">AI in practice</span>
-          <h2 class="h2">Test more ideas with AI-assisted design</h2>
-        </div>
-        <div>
-          <p class="lead">We turn different ways to complete the same task into working prototypes. Your users try them, and together we decide what to build.</p>
-          <a class="lnk" href="https://cieden.com">Explore AI product design services<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
-        </div>
+  <section id="ai" class="ais" aria-label="How we use AI">
+    <div class="ais-stage" data-step="0">
+      <div class="ais-text" aria-live="polite">
+        <h2 class="ais-line" data-s="0">We design with AI.</h2>
+        <h2 class="ais-line" data-s="1">AI drafts three versions of every flow.</h2>
+        <h2 class="ais-line" data-s="2">Your users test them in days.</h2>
+        <h2 class="ais-line" data-s="3">We build the one that works.</h2>
       </div>
-
-      <div class="lab ph0" data-lab>
-        <ol class="lab-steps">
-          <li><button type="button" data-step="0"><i></i><span>01</span>Set the task</button></li>
-          <li><button type="button" data-step="1"><i></i><span>02</span>AI drafts 3 flows</button></li>
-          <li><button type="button" data-step="2"><i></i><span>03</span>Users test them</button></li>
-          <li><button type="button" data-step="3"><i></i><span>04</span>We decide together</button></li>
-        </ol>
-        <div class="lab-stage">
-          <div class="lab-task">
-            <span class="lab-lb">Task</span>
-            <p>Remind clients about overdue invoices</p>
-          </div>
-          <div class="lab-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></div>
-          <div class="lab-flows">
-            <div class="flow" data-flow="A">
-              <div class="flow-hd"><b>A</b><span>Email digest</span></div>
-              <div class="flow-ui"><i class="w80"></i><i class="w60"></i><i class="row"></i><i class="row"></i><i class="btnl"></i></div>
-              <div class="flow-test"><span class="dot ok"></span><span class="dot"></span><span class="dot"></span><em>1 of 3 finished</em></div>
-              <span class="flow-tag">Chosen</span>
-            </div>
-            <div class="flow" data-flow="B">
-              <div class="flow-hd"><b>B</b><span>Inline nudge</span></div>
-              <div class="flow-ui"><i class="w70"></i><i class="row hl"></i><i class="row"></i><i class="w40"></i><i class="btnl"></i></div>
-              <div class="flow-test"><span class="dot ok"></span><span class="dot ok"></span><span class="dot ok"></span><em>3 of 3 finished</em></div>
-              <span class="flow-tag">Chosen</span>
-            </div>
-            <div class="flow" data-flow="C">
-              <div class="flow-hd"><b>C</b><span>Batch queue</span></div>
-              <div class="flow-ui"><i class="w60"></i><i class="row"></i><i class="row"></i><i class="row"></i><i class="btnl"></i></div>
-              <div class="flow-test"><span class="dot ok"></span><span class="dot ok"></span><span class="dot"></span><em>2 of 3 finished</em></div>
-              <span class="flow-tag">Chosen</span>
-            </div>
-          </div>
-        </div>
-        <p class="lab-cap" aria-live="polite">We start with one task, described the way your users talk about it.</p>
+      <div class="ais-scene" aria-hidden="true">
+        <div class="ai-el ai-task"><span class="ai-k">Task</span><b>Remind clients about overdue invoices</b></div>
+        <div class="ai-el ai-prompt"><span class="ai-k"><i class="spark">✦</i> AI</span><b>Drafting 3 flows…</b><span class="ai-bar"><i></i></span></div>
+        <div class="ai-el ai-flow ai-a"><span class="ai-tag">A</span><i class="w70"></i><i class="row"></i><i class="row"></i><i class="btn"></i><span class="ai-res">4/8 finished</span></div>
+        <div class="ai-el ai-flow ai-b"><span class="ai-tag">B</span><i class="w60"></i><i class="row hl"></i><i class="row"></i><i class="btn"></i><span class="ai-res">8/8 finished</span><span class="ai-chosen">Chosen</span></div>
+        <div class="ai-el ai-flow ai-c"><span class="ai-tag">C</span><i class="w80"></i><i class="row"></i><i class="row"></i><i class="btn"></i><span class="ai-res">5/8 finished</span></div>
+        <div class="ai-el ai-test"><span class="play"></span><div><b>User test · Session 3</b><span>8 participants · 3:12</span></div></div>
+        <div class="ai-el ai-ship"><span class="ai-k">Build</span><b>Flow B → production</b><span class="ai-dots"><i></i><i></i><i></i></span></div>
+        <span class="ai-cur ai-cur-d"><svg viewBox="0 0 16 16"><path d="M2 1.5 13 7l-4.6 1.4L6.6 13 2 1.5Z"/></svg><em>Designer</em></span>
+        <span class="ai-cur ai-cur-a"><svg viewBox="0 0 16 16"><path d="M2 1.5 13 7l-4.6 1.4L6.6 13 2 1.5Z"/></svg><em>AI</em></span>
+        <span class="ai-cur ai-cur-u"><svg viewBox="0 0 16 16"><path d="M2 1.5 13 7l-4.6 1.4L6.6 13 2 1.5Z"/></svg><em>User</em></span>
       </div>
     </div>
   </section>

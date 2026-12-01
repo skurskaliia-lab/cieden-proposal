@@ -367,6 +367,24 @@
     });
   }
 
+  /* ---------- AI in practice: the scroll position picks the step ---------- */
+  const ais = $('.ais');
+  if (ais) {
+    const stage = $('.ais-stage', ais), scene = $('.ais-scene', ais);
+    let tick = false, cur = -1;
+    const update = () => {
+      tick = false;
+      const r = ais.getBoundingClientRect();
+      const p = Math.min(.999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      const step = Math.floor(p * 4);
+      if (step !== cur) { cur = step; stage.dataset.step = step; }
+      scene.style.setProperty('--drift', `${((p * 4 - step) - .5) * -24}px`);   // gentle float within a step
+    };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+
   /* ---------- Dot Button: every button gets a dot that grows into a fill on hover ---------- */
   $$('.btn, .dd-feat em').forEach(b => {
     if (!b.querySelector(':scope > .dot')) b.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>');
