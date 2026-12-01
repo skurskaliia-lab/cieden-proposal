@@ -467,29 +467,6 @@
     layout();
   }
 
-  /* ---------- page progress rail: Services → FAQ ---------- */
-  const prail = $('.page-rail');
-  if (prail) {
-    const secs = $$('.page-rail a', prail).map(a => document.querySelector(a.getAttribute('href')));
-    const lis = $$('.page-rail li', prail);
-    const list = $('ol', prail);
-    let tick = false;
-    const upd = () => {
-      tick = false;
-      const vh = innerHeight, mid = vh * 0.45;
-      const first = secs[0].getBoundingClientRect(), last = secs[secs.length - 1].getBoundingClientRect();
-      prail.classList.toggle('show', first.top <= mid && last.bottom >= mid);
-      let on = 0;
-      secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) on = i; });
-      lis.forEach((li, i) => li.classList.toggle('on', i === on));
-      const p = Math.min(1, Math.max(0, (mid - first.top) / Math.max(1, last.bottom - first.top)));
-      list.style.setProperty('--lc-p', p.toFixed(4));
-    };
-    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
-    addEventListener('resize', upd);
-    upd();
-  }
-
   /* ---------- reveal on scroll + stat counters ---------- */
   if (!reduced && 'IntersectionObserver' in window) {
     const targets = $$('main > section:not(.hero) .wrap > *, .wk, .phase, .stat');

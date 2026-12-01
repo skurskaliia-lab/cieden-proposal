@@ -552,22 +552,7 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .social a { display: grid; place-items: center; color: var(--hero-mute); transition: color .2s; }
 .social a:hover { color: #f4f4f4; }
 
-/* ---------- page progress rail: fixed position, bullets, current section name ---------- */
-.page-rail { position: fixed; z-index: 40; left: 22px; top: 124px; height: 360px; width: 180px; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s; pointer-events: none; }
-.page-rail.show { opacity: 1; visibility: visible; }
-.page-rail ol { position: relative; height: 100%; margin: 0; padding: 0 0 0 18px; list-style: none; display: flex; flex-direction: column; justify-content: space-between; pointer-events: auto; }
-.page-rail ol::before, .page-rail ol::after { content: ""; position: absolute; left: 0; top: 2px; width: 3px; border-radius: 3px; }
-.page-rail ol::before { bottom: 2px; background: var(--grey-100); }
-.page-rail ol::after { background: var(--ink); height: calc((100% - 4px) * var(--lc-p, 0)); }
-.page-rail a { display: inline-flex; align-items: center; gap: 9px; height: 20px; font: 600 13px/1 var(--f-text); letter-spacing: 0; color: var(--ink); white-space: nowrap; }
-.page-rail a::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--grey-200); transition: background .25s, transform .25s; }
-.page-rail li.on a::before, .page-rail a:hover::before { background: var(--ink); transform: scale(1.35); }
-.page-rail .lbl { max-width: 0; opacity: 0; overflow: hidden; transition: max-width .4s ease, opacity .3s ease; }
-.page-rail li.on .lbl, .page-rail a:hover .lbl { max-width: 180px; opacity: 1; }
 
-@media (max-width: 1100px) { .page-rail { display: none; } }
-/* keep content clear of the fixed rail on mid-size screens */
-@media (min-width: 1101px) { main .wrap { width: min(var(--maxw), 100% - 2 * max(var(--side), 160px)); } }
 
 /* ---------- How we think: one interactive card, steps autoplay ---------- */
 .hw { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-areas: "tabs tabs" "lead panel"; gap: 32px 48px; align-items: start; padding: 28px; border-radius: 24px; box-shadow: 0 0 0 1px var(--line); }
