@@ -414,6 +414,7 @@
       const vh = innerHeight, mid = vh * 0.45;
       const first = secs[0].getBoundingClientRect(), last = secs[secs.length - 1].getBoundingClientRect();
       prail.classList.toggle('show', first.top <= mid && last.bottom >= mid);
+      const lcr = document.querySelector('.lc-rail'); if (lcr) lcr.classList.toggle('off', first.top <= mid);
       let on = 0;
       secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) on = i; });
       lis.forEach((li, i) => li.classList.toggle('on', i === on));
