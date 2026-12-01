@@ -683,11 +683,17 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .pj-side .pj-list li { flex: 1; display: flex; }
 .pj-side .pj-row { flex: 1; align-content: center; }
 .pj-m { display: none; }
+/* image is pinned: it spans exactly the left column (top line to the link) */
+.pj { align-items: stretch; }
+.pj-preview { position: relative; top: auto; height: 100%; }
+.pj-card { height: 100%; }
+.pj-card .pj-art { aspect-ratio: auto; height: 100%; }
 @media (max-width: 900px) {
   .pj { grid-template-columns: 1fr; gap: 24px; }
   .pj-preview { position: static; order: -1; }
   .pj-row { padding: 18px 0; }
   .pj-preview { display: none; }
+  .pj { align-items: start; }
   .pj-side .pj-list { height: auto; }
   .pj-side .pj-list li { display: block; padding-bottom: 28px; }
   .pj-name b::before { display: none; }
