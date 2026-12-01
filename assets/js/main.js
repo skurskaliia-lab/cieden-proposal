@@ -440,6 +440,11 @@
   if (pjRows.length) {
     const pjSet = (i) => { pjRows.forEach((r, n) => r.classList.toggle('on', n === i)); pjCards.forEach((c, n) => c.classList.toggle('on', n === i)); };
     pjRows.forEach((r, i) => { r.addEventListener('mouseenter', () => pjSet(i)); r.addEventListener('focus', () => pjSet(i)); });
+    const pjBox = $('.pj'), pjList = $('.pj-list');
+    pjList.addEventListener('mouseenter', () => pjBox.classList.add('hov'));
+    pjList.addEventListener('mouseleave', () => pjBox.classList.remove('hov'));
+    pjList.addEventListener('focusin', () => pjBox.classList.add('hov'));
+    pjList.addEventListener('focusout', () => pjBox.classList.remove('hov'));
   }
 
   /* ---------- reveal on scroll + stat counters ---------- */

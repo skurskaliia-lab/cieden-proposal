@@ -671,6 +671,12 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 /* active project: no fill, a dot pops up after the name (same dot-to-text ratio as the buttons) */
 .pj-name b::before { content: ""; display: inline-block; width: 0; height: .36em; margin-right: 0; border-radius: 50%; background: currentColor; vertical-align: .16em; transform: scale(0); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), width .4s cubic-bezier(.4, 0, .2, 1), margin .4s cubic-bezier(.4, 0, .2, 1); }
 .pj-row.on .pj-name b::before { width: .36em; margin-right: .4em; transform: scale(1); }
+/* caption hidden; slides up over the image while a project is hovered (like the review cards) */
+.pj-card { position: relative; overflow: hidden; border-radius: var(--r-lg); }
+.pj-card figcaption { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; gap: 4px; padding: 16px 20px; border-radius: var(--r-md); background: rgba(244, 244, 244, .96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, .12); transform: translateY(calc(100% + 18px)); opacity: 0; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+.pj.hov .pj-card.on figcaption { transform: none; opacity: 1; }
+.pj-card figcaption .pj-meta { font-size: var(--fs-small); color: var(--mute); }
+.pj-card figcaption p { max-width: none; color: var(--ink); }
 /* list height = image height (image column is 60% of the row, 4:3) */
 .pj { container-type: inline-size; }
 .pj-side .pj-list { display: flex; flex-direction: column; height: calc((100cqw - 56px) * .6 * .75); }
