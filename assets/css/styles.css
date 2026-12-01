@@ -539,7 +539,7 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .faq summary::after { content: ""; flex: none; width: 14px; height: 14px; margin-top: 6px; background: linear-gradient(currentColor, currentColor) center / 100% 1.6px no-repeat, linear-gradient(currentColor, currentColor) center / 1.6px 100% no-repeat; transition: transform .25s; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq summary:hover { color: var(--accent); }
-.faq details p { color: var(--ink-2); padding: 0 48px 26px 0; max-width: 62ch; }
+.faq details p { overflow: hidden;  color: var(--ink-2); padding: 0 48px 26px 0; max-width: 62ch; }
 
 /* ==========================================================================
    CONTACT + FOOTER (dark, same family as the hero)

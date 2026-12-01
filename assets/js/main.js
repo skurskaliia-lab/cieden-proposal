@@ -360,6 +360,24 @@
     update();
   }
 
+  /* ---------- FAQ: collapsed by default, answers open and close smoothly ---------- */
+  $$('.faq details').forEach(d => {
+    const sum = $('summary', d), body = $('p', d);
+    let anim = null;
+    const run = (opening) => {
+      anim && anim.cancel();
+      const h = body.scrollHeight;
+      if (reduced) { d.open = opening; return; }
+      if (opening) d.open = true;
+      anim = body.animate(
+        opening ? [{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }]
+                : [{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }],
+        { duration: opening ? 480 : 360, easing: opening ? 'cubic-bezier(.42, 0, .2, 1)' : 'cubic-bezier(.4, 0, 1, 1)' });
+      anim.onfinish = () => { anim = null; if (!opening) d.open = false; };
+    };
+    sum.addEventListener('click', e => { e.preventDefault(); run(!d.open || !!(anim && anim.effect.getKeyframes()[1].height === '0px')); });
+  });
+
   /* ---------- Dot Button: every button gets a dot that grows into a fill on hover ---------- */
   $$('.btn, .dd-feat em').forEach(b => {
     if (!b.querySelector(':scope > .dot')) b.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>');
