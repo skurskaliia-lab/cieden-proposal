@@ -230,11 +230,9 @@ h1, h2, h3, h4, p { margin: 0; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } }
 
 /* bottom strip of the first screen: client logos */
-.hero-foot { position: relative; z-index: 2; border-top: 1px solid var(--hero-line); padding: 18px 0 20px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 32px; padding-inline: var(--side); max-width: 1600px; width: 100%; margin-inline: auto; }
-.trusted { font-size: 13px; line-height: 1.4; color: var(--hero-mute); max-width: 260px; }
-.marquee { display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.marquee-track { list-style: none; margin: 0; padding: 0; display: flex; flex: none; gap: 56px; padding-right: 56px; animation: marquee 40s linear infinite; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
+.hero-foot { position: relative; z-index: 2; border-top: 1px solid var(--hero-line); padding: 18px 0 20px; display: block; width: 100%; }
+.marquee { display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee-track { list-style: none; margin: 0; padding: 0; display: flex; flex: none; gap: 64px; padding-right: 64px; animation: marquee 45s linear infinite; will-change: transform; }
 .marquee-track li { font: 600 20px/1 var(--f-display); letter-spacing: -.01em; color: rgba(245, 244, 248, .5); white-space: nowrap; }
 @keyframes marquee { to { transform: translateX(-100%); } }
 
@@ -544,8 +542,6 @@ h1, h2, h3, h4, p { margin: 0; }
   .scene-hint { bottom: 10px; font-size: 12px; max-width: calc(100% - 2 * var(--side)); }
   .hero-grid { left: -30%; right: -30%; height: 40%; }
   .hero-glow { background: radial-gradient(70% 40% at 55% 72%, rgba(124, 77, 255, .24), transparent 70%); }
-  .hero-foot { grid-template-columns: 1fr; gap: 14px; }
-  .trusted { max-width: none; }
 
   .g2, .split-head, .hw, .contact-in { grid-template-columns: 1fr; gap: 32px; }
   .g2-head, .hw-p { position: static; }
