@@ -81,8 +81,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .lnk { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
 .lnk:hover .ic { transform: translateX(3px); }
 
-.eyebrow { display: inline-flex; align-items: baseline; gap: .3em; font: 500 13px/1.2 var(--f-text); letter-spacing: .01em; text-transform: lowercase; color: var(--mute); margin-bottom: 16px; }
-.eyebrow::before, .eyebrow::after { content: "/"; font-weight: 400; color: var(--grey-300); }
+.eyebrow { display: block; font: 500 13px/1.2 var(--f-text); letter-spacing: .01em; color: var(--mute); margin-bottom: 16px; }
 .h2 { font: 600 clamp(32px, 4vw, 48px)/1.08 var(--f-display); letter-spacing: -.03em; text-wrap: balance; }
 .lead { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 470px; }
 
@@ -816,6 +815,17 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 #faq .g2-head .h2 { max-width: 22ch; }
 .faq-a { overflow: hidden; }
 .faq details .faq-a p { overflow: visible; padding: 0 48px 26px 0; }
+
+/* How we make design decisions: dark picture cards (tokens re-mapped inside) */
+.hwx-panel {
+  --ink: #f4f4f4; --ink-2: #c4c4c5; --mute: #8c8c8e; --white: #26262a; --tint: #2c2c30;
+  --line: #3a3a3d; --grey-50: #333336; --grey-100: #3a3a3d; --grey-200: #58585b; --grey-400: #8c8c8e;
+  --accent: #f4f4f4; --accent-soft: #3a3a3d;
+  background: #1c1c1f; color: #f4f4f4; box-shadow: none;
+}
+.hwx-panel .hw-chip { background: rgba(255, 181, 71, .14); color: #ffb547 !important; }
+.hwx-panel .hw-chip-ok { background: rgba(46, 155, 79, .18); color: #8fd6a0 !important; }
+.hwx-panel .hw-seg button.on { box-shadow: none; }
 
 /* ==========================================================================
    RESPONSIVE
