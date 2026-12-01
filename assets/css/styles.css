@@ -8,6 +8,19 @@
 @font-face { font-family: "Gilroy fallback"; src: local(Arial), local(Helvetica), local("Liberation Sans"); size-adjust: 97%; ascent-override: 92%; descent-override: 24%; }
 
 :root {
+  /* type scale */
+  --fs-h1: clamp(40px, min(4.6vw, 8.2svh), 72px);
+  --fs-h2: clamp(32px, 3.6vw, 52px);
+  --fs-h3: clamp(20px, 1.7vw, 24px);
+  --fs-h4: 18px;
+  --fs-lead: 18px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-eyebrow: 13px;
+  /* radius scale */
+  --r-lg: 24px;   /* cards, containers, dropdown */
+  --r-md: 16px;   /* cards inside cards */
+  --r-sm: 10px;   /* small controls, tags */
   /* one grey family, ink #1C1C1F → paper #F4F4F4 */
   --grey-50: #e7e7e7;
   --grey-100: #dadada;
@@ -768,6 +781,27 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 /* reveal on scroll */
 .rv-in { opacity: 0; transform: translateY(20px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
 .rv-in.seen { opacity: 1; transform: none; }
+
+/* ==========================================================================
+   TYPE + RADIUS SYSTEM (one source of truth; overrides earlier one-offs)
+   H1 hero · H2 section headings, big statements, stat figures · H3 card titles
+   H4 small titles (stats, FAQ questions) · lead · body · small · eyebrow
+   ========================================================================== */
+.hero h1 { font-size: var(--fs-h1); }
+.h2, .contact .h2, .pc3-h, .hwx-line .h2, .ais-text, .stat-row .stats4 .stat-n { font-size: var(--fs-h2); }
+.pc3 h3, .phase h3, .cd-title, .wk h3 { font-size: var(--fs-h3); line-height: 1.2; }
+.stat-row .stats4 .stat h3, .faq summary { font-size: var(--fs-h4); }
+.lead, .hero-lead, .contact .lead, .hwx-line .lead { font-size: var(--fs-lead); }
+.pc3 p, .phase p, .stat-row .stats4 .stat p, .faq details p, .rv-quote p, .cd-more p { font-size: var(--fs-body); }
+.pc3 dd, .pc3-n, .phase-if, .cd-tag, .rv-who span, .ftr, .ftr h4 { font-size: var(--fs-small); }
+.eyebrow, .pc3 dt { font-size: var(--fs-eyebrow); }
+
+.pc3, .phase, .cd, .rv, .hw-p, .dd, #start > .wrap { border-radius: var(--r-lg); }
+.rv-who, .dd-feat, .scene-tip, .hw-c, .hw-col { border-radius: var(--r-md); }
+.scene-zoom, .cd-tag, .hw-seg, .hw-note, .hw-f, .hw-btn { border-radius: var(--r-sm); }
+@media (max-width: 900px) { #start > .wrap { border-radius: var(--r-lg); } }
+/* short laptop screens: the three problem cards still fit one view */
+@media (min-width: 1041px) and (max-height: 780px) { .pc3-h { font-size: 30px; } .pc3 p { font-size: var(--fs-small); } .pc3 dd { font-size: 13px; } }
 
 /* ==========================================================================
    RESPONSIVE
