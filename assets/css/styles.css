@@ -73,9 +73,11 @@ h1, h2, h3, h4, p { margin: 0; }
 .lead { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 470px; }
 
 
-.sec { padding: clamp(64px, 7vw, 96px) 0; }
+/* one vertical rhythm: every section is separated by the same gap */
+:root { --sec-gap: clamp(80px, 8vw, 128px); }
+.sec { padding: var(--sec-gap) 0 0; }
+main > .sec:last-of-type, #faq { padding-bottom: var(--sec-gap); }
 .sec-tint { background: var(--tint); }
-.sec-top0 { padding-top: 0; }
 
 /* ==========================================================================
    HEADER — same surface as the hero
@@ -278,7 +280,6 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .chips span { padding: 7px 12px; background: var(--white); border-radius: 999px; font-size: 14px; box-shadow: inset 0 0 0 1px var(--line); }
 
 /* numbers row right after the hero */
-.stat-row { padding: clamp(40px, 5vw, 64px) 0; }
 .stats4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .stat-row .stats4 .stat { padding: 32px 28px 36px; border: 0; border-left: 1px solid var(--line); }
 .stat-row .stats4 .stat:first-child { border-left: 0; padding-left: 0; }
@@ -530,7 +531,7 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 /* ==========================================================================
    CONTACT + FOOTER (dark, same family as the hero)
    ========================================================================== */
-.contact { background: #1c1c1f; color: var(--hero-ink); padding: clamp(80px, 9vw, 112px) 0 64px; }
+.contact { background: #1c1c1f; color: var(--hero-ink); padding: var(--sec-gap) 0 64px; }
 .contact-in { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
 .contact .h2 { font-size: clamp(40px, 5vw, 64px); }
 .contact .lead { color: var(--hero-mute); margin-top: 24px; font-size: 18px; }
