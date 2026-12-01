@@ -382,15 +382,30 @@
     if (!b.querySelector(':scope > .dot')) b.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>');
   });
 
-  /* ---------- Selected work: the sticky frame follows the case in view ---------- */
+  /* ---------- Selected work: scroll-linked image wipe + text that rises out of the page ---------- */
   const cs = $('.cs');
   if (cs) {
     const imgs = $$('.cs-frame img', cs), items = $$('.cs-item', cs);
-    const setCase = (i) => imgs.forEach(im => im.classList.toggle('on', +im.dataset.i === i));
-    const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }), { threshold: 0.35 });
-    const pick = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setCase(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
-    items.forEach(it => { rise.observe(it); pick.observe(it); });
-    if (reduced) items.forEach(it => it.classList.add('in'));
+    imgs.forEach((im, i) => { im.style.zIndex = imgs.length - i; });
+    const clamp = v => Math.min(1, Math.max(0, v));
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const vh = innerHeight;
+      items.forEach((it, i) => {
+        const top = it.querySelector('.cs-text').getBoundingClientRect().top;
+        // text: 0 → 1 while it travels from the bottom of the screen to ~60% height
+        it.style.setProperty('--t', reduced ? 1 : clamp((vh * 0.98 - top) / (vh * 0.4)).toFixed(3));
+        // image above this case is wiped as this case's block approaches the middle
+        if (i > 0) {
+          const r = it.getBoundingClientRect();
+          imgs[i - 1].style.setProperty('--c', clamp((vh * 0.95 - r.top) / (vh * 0.75)).toFixed(4));
+        }
+      });
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
   }
 
   /* ---------- page progress rail: Services → FAQ ---------- */
