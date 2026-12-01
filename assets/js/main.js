@@ -397,50 +397,10 @@
     update();
   }
 
-  /* ---------- decrypted-text hover: letters scramble, then resolve left to right ---------- */
-  const DX = '.btn, .lnk, .chal-cta, .ftr-col a, .ftr-bot > a, .people a';
-  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*+=?';
-  const rnd = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-  const escHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const decrypt = (el) => {
-    const dx = el._dx;
-    if (!dx || el._dxRun || reduced) return;
-    el._dxRun = true;
-    const text = dx.dataset.text, len = text.length;
-    dx.style.width = `${dx.getBoundingClientRect().width}px`;       // no layout jitter while scrambling
-    const step = Math.max(1, Math.ceil(len / 14));                   // ~14 ticks whatever the length
-    let shown = 0;
-    const tick = () => {
-      if (shown >= len) { dx.textContent = text; dx.style.width = ''; el._dxRun = false; return; }
-      let out = escHtml(text.slice(0, shown));
-      let enc = '';
-      for (let i = shown; i < len; i++) enc += text[i] === ' ' ? ' ' : rnd();
-      dx.innerHTML = `${out}<span class="dx-enc">${escHtml(enc)}</span>`;
-      shown += step;
-      setTimeout(tick, 42);
-    };
-    tick();
-  };
-  const dxSetup = (root = document) => {
-    const els = $$(DX, root);
-    if (root.matches && root.matches(DX)) els.push(root);
-    els.forEach(el => {
-      if (el._dx || el.closest('.hdr')) return;                       // the navbar keeps plain text
-      const node = [...el.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim());
-      if (!node) return;
-      const text = node.nodeValue.trim();
-      const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text;
-      const dx = document.createElement('span'); dx.className = 'dx'; dx.setAttribute('aria-hidden', 'true');
-      dx.dataset.text = text; dx.textContent = text;
-      node.replaceWith(sr, dx);
-      el._dx = dx;
-      el.addEventListener('mouseenter', () => decrypt(el));
-      el.addEventListener('focus', () => decrypt(el));
-    });
-  };
-  dxSetup();
-  const hwp = $('#hw-panel');
-  if (hwp) new MutationObserver(() => dxSetup(hwp)).observe(hwp, { childList: true });
+  /* ---------- Dot Button: every button gets a dot that grows into a fill on hover ---------- */
+  $$('.btn, .dd-feat em').forEach(b => {
+    if (!b.querySelector(':scope > .dot')) b.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>');
+  });
 
   /* ---------- page progress rail: Services → FAQ ---------- */
   const prail = $('.page-rail');
