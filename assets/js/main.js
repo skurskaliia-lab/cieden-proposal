@@ -367,17 +367,6 @@
     });
   }
 
-  /* ---------- Where can we help: the side list follows the card in view ---------- */
-  const caps = $('.caps');
-  if (caps) {
-    const cards = $$('.cap', caps), links = $$('.caps-nav a', caps);
-    const setOn = (i) => { links.forEach((a, n) => a.classList.toggle('on', n === i)); cards.forEach((c, n) => c.classList.toggle('on', n === i)); };
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
-    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { threshold: .3 });
-    cards.forEach(c => { io.observe(c); seen.observe(c); });
-    if (reduced) cards.forEach(c => c.classList.add('seen'));
-  }
-
   /* ---------- Dot Button: every button gets a dot that grows into a fill on hover ---------- */
   $$('.btn, .dd-feat em').forEach(b => {
     if (!b.querySelector(':scope > .dot')) b.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>');

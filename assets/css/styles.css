@@ -292,48 +292,22 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
   .stat-row .stats4 .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 
-/* ---------- Where can we help: sticky intro + stacked problem cards ---------- */
-.caps { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
-.caps-side { position: sticky; top: calc(var(--hdr-h) + 40px); display: flex; flex-direction: column; gap: 20px; min-height: calc(100vh - var(--hdr-h) - 120px); max-height: 640px; }
-.caps-h span { color: var(--grey-300); }
-.caps-nav { list-style: none; margin: auto 0 0; padding: 0; border-top: 1px solid var(--line); max-width: 360px; }
-.caps-nav li { border-bottom: 1px solid var(--line); }
-.caps-nav a { display: flex; align-items: center; gap: 12px; padding: 16px 0; font-size: 15px; font-weight: 500; color: var(--grey-400); transition: color .25s; }
-.caps-nav a::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--grey-200); transition: background .25s; }
-.caps-nav a.on, .caps-nav a:hover { color: var(--ink); }
-.caps-nav a.on::before { background: var(--ink); }
-.caps-cards { display: flex; flex-direction: column; gap: 20px; }
-.cap { position: relative; isolation: isolate; min-height: min(680px, calc(100vh - var(--hdr-h) - 60px)); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 32px; border-radius: 22px; overflow: hidden; background: var(--ink); color: #f4f4f4; box-shadow: 0 0 0 1px rgba(28, 28, 31, .08); }
-.cap-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: .32; filter: grayscale(1) contrast(1.05); transform: scale(1.06); transition: transform 1.6s cubic-bezier(.2, .7, .2, 1); }
-.cap.on .cap-bg { transform: none; }
-.cap::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(28, 28, 31, .35) 0%, rgba(28, 28, 31, .55) 45%, rgba(28, 28, 31, .96) 100%); }
-.cap-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.cap-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: rgba(28, 28, 31, .5); box-shadow: inset 0 0 0 1px rgba(244, 244, 244, .22); }
-.cap-ic svg { width: 24px; height: 24px; fill: none; stroke: #f4f4f4; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.cap-lb { font-size: 14px; font-weight: 500; color: var(--grey-200); padding-top: 4px; }
-.cap-body { display: flex; flex-direction: column; gap: 18px; }
-.cap-body h3 { font: 600 clamp(26px, 2.6vw, 36px)/1.12 var(--f-display); letter-spacing: -.02em; max-width: 20ch; }
-.cap-q { font-size: 17px; line-height: 1.55; color: #f4f4f4; max-width: 52ch; }
-.cap-q span { color: var(--grey-200); }
-.cap-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; padding-top: 18px; border-top: 1px solid rgba(244, 244, 244, .14); }
-.cap-k { display: block; font-size: 13px; font-weight: 500; color: var(--grey-300); margin-bottom: 12px; }
-.cap-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.cap-chips li { padding: 6px 11px; border-radius: 999px; font-size: 13.5px; box-shadow: inset 0 0 0 1px rgba(244, 244, 244, .24); }
-.cap-cols p { font-size: 15.5px; line-height: 1.5; color: #f4f4f4; }
-.cap .lnk.cap-cta, .cap .lnk.cap-cta:hover { color: #f4f4f4; align-self: flex-start; }
-.cap .lnk.cap-cta { color: var(--grey-200); }
-/* content rises in as each card arrives */
-.cap-body > * { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
-.cap-body > :nth-child(2) { transition-delay: .06s; } .cap-body > :nth-child(3) { transition-delay: .12s; } .cap-body > :nth-child(4) { transition-delay: .18s; }
-.cap.seen .cap-body > * { opacity: 1; transform: none; }
-@media (max-width: 900px) {
-  .caps { grid-template-columns: 1fr; gap: 32px; }
-  .caps-side { position: static; min-height: 0; max-height: none; }
-  .caps-nav { display: none; }
-  .cap { min-height: 0; padding: 22px; }
-  .cap-cols { grid-template-columns: 1fr; gap: 18px; }
-}
-@media (prefers-reduced-motion: reduce) { .cap-body > * { opacity: 1; transform: none; } }
+/* ---------- Where can we help: three outlined cards ---------- */
+.pc3-h { max-width: 24ch; margin-bottom: 48px; }
+.pc3-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.pc3 { display: flex; flex-direction: column; justify-content: flex-start; gap: clamp(72px, 9vw, 128px); padding: 36px 32px 32px; border-radius: 24px; box-shadow: inset 0 0 0 1px var(--grey-100); transition: box-shadow .3s; }
+.pc3:hover { box-shadow: inset 0 0 0 1px var(--grey-300); }
+.pc3-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.pc3-ic { width: 64px; height: 64px; fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.pc3-n { font-size: 15px; color: var(--grey-400); font-variant-numeric: tabular-nums; }
+.pc3-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.pc3-lb { font-size: 14px; color: var(--grey-400); }
+.pc3 h3 { font: 600 clamp(24px, 2.1vw, 30px)/1.15 var(--f-display); letter-spacing: -.02em; }
+.pc3 p { font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.pc3 dl { margin: auto 0 6px; padding-top: 16px; border-top: 1px solid var(--grey-100); display: grid; gap: 4px; width: 100%; }
+.pc3 dt { font-size: 13px; font-weight: 500; color: var(--grey-400); }
+.pc3 dd { margin: 0 0 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+@media (max-width: 1040px) { .pc3-grid { grid-template-columns: 1fr; } .pc3 { min-height: 0; gap: 40px; } }
 
 /* ==========================================================================
    WHY CIEDEN
