@@ -21,7 +21,7 @@ const ICONS = {
   build: '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/>'
 };
 const VIEWS = {
-  all:   { target: new THREE.Vector3(0.1, 1.15, -0.3), dist: null, label: 'Whole studio',
+  all:   { target: new THREE.Vector3(0.1, 0.6, -0.3), dist: null, label: 'Whole studio',
            text: 'Drag to look around, or pick a floor.' },
   design:{ target: new THREE.Vector3(0.0, 3.25, -0.4), dist: 0.62, label: 'Design floor',
            text: 'Research, user flows and the interface your users will see.', floor: 'Experience' },
