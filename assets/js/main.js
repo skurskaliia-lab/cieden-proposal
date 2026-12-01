@@ -183,12 +183,6 @@
     };
     hwPanels.forEach((el, i) => {
       render(i);
-      el.addEventListener('click', e => {
-        const role = e.target.closest('[data-role]'), f = e.target.closest('[data-f]'), s = e.target.closest('[data-s]');
-        if (role) { st.role = role.dataset.role; render(i, `[data-role="${st.role}"]`); }
-        else if (f) { st.f = +f.dataset.f; render(i, `[data-f="${st.f}"]`); }
-        else if (s) { st.s = s.dataset.s === 'next' ? Math.min(3, st.s + 1) : 1; render(i, '[data-s]'); }
-      });
     });
     // the card crossing the middle of the screen picks the text on the left
     const hwCards = $$('.hwx-card'), hwLines = $$('.hwx-line');

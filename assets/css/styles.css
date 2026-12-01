@@ -600,6 +600,8 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .hwx-cards { display: flex; flex-direction: column; gap: 32vh; padding: 8vh 0; }
 .hwx-card { display: flex; align-items: center; min-height: 60vh; }
 .hw-p.hwx-panel { position: static; grid-area: auto; min-height: 0; width: 100%; opacity: .35; transform: scale(.97); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+/* mock-ups are pictures: no hover, clicks or focus */
+.hwx-panel, .hwx-panel * { pointer-events: none; user-select: none; cursor: default; }
 .hwx-card.on .hwx-panel { opacity: 1; transform: none; }
 @media (max-width: 900px) {
   .hwx { grid-template-columns: 1fr; gap: 0; }
