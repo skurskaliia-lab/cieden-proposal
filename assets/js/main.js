@@ -358,6 +358,45 @@
     });
   }
 
+  /* ---------- Process: sticky rail, active step, floating-icon parallax ---------- */
+  const lc = $('#process');
+  if (lc) {
+    const steps = $$('.lc-step', lc);
+    const items = $$('.lc-rail li', lc);
+    const rail = $('.lc-rail ol', lc);
+    const floatHost = $('.lc-hero', lc);
+    const setActive = (i) => items.forEach((li, n) => li.classList.toggle('on', n === i));
+    setActive(0);
+
+    // entrance
+    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.25 });
+    steps.forEach(s => seen.observe(s));
+    if (reduced) steps.forEach(s => s.classList.add('in'));
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const vh = window.innerHeight, mid = vh * 0.5;
+      // active step = the one crossing the middle of the viewport
+      let active = 0;
+      steps.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= mid) active = i; });
+      setActive(active);
+      // progress line through the whole section
+      const r = lc.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (mid - r.top) / Math.max(1, r.height - vh * 0.5)));
+      rail.style.setProperty('--lc-p', p.toFixed(4));
+      // icons drift at different speeds while step 1 is on screen
+      if (!reduced && floatHost) {
+        const fr = floatHost.getBoundingClientRect();
+        if (fr.bottom > 0 && fr.top < vh) floatHost.style.setProperty('--lc-py', `${(-(fr.top + fr.height / 2 - vh / 2) * 0.35).toFixed(1)}px`);
+      }
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
   /* ---------- reveal on scroll + stat counters ---------- */
   if (!reduced && 'IntersectionObserver' in window) {
     const targets = $$('main > section:not(.hero) .wrap > *, .wk, .phase, .stat');

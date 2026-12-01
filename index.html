@@ -152,6 +152,147 @@
     </div>
   </section>
 
+  <!-- ========== PROCESS: step-by-step story with a sticky rail ========== -->
+  <section id="process" class="lc" aria-label="How a project runs">
+    <nav class="lc-rail" aria-label="Process steps">
+      <ol>
+        <li><a href="#lc-1"><span class="n">1</span><span class="l">Discovery</span></a></li>
+        <li><a href="#lc-2"><span class="n">2</span><span class="l">Research</span></a></li>
+        <li><a href="#lc-3"><span class="n">3</span><span class="l">Workflows</span></a></li>
+        <li><a href="#lc-4"><span class="n">4</span><span class="l">Prototype</span></a></li>
+        <li><a href="#lc-5"><span class="n">5</span><span class="l">Testing</span></a></li>
+        <li><a href="#lc-6"><span class="n">6</span><span class="l">Design system</span></a></li>
+        <li><a href="#lc-7"><span class="n">7</span><span class="l">Build</span></a></li>
+      </ol>
+    </nav>
+
+    <!-- 1 · Discovery: centred copy with floating icons at different depths -->
+    <article class="lc-step lc-hero" id="lc-1" data-step="0">
+      <div class="lc-float" aria-hidden="true">
+        <i class="fi d3" style="--x:22%;--y:16%"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></i>
+        <i class="fi d3" style="--x:73%;--y:14%"><svg viewBox="0 0 24 24"><path d="M5 19l4-1 9-9-3-3-9 9-1 4Z"/></svg></i>
+        <i class="fi d2" style="--x:13%;--y:28%"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8"/></svg></i>
+        <i class="fi d2" style="--x:84%;--y:31%"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg></i>
+        <i class="fi d2" style="--x:8%;--y:52%"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></i>
+        <i class="fi d1" style="--x:17%;--y:72%"><svg viewBox="0 0 24 24"><path d="M5 3l6 16 2.2-6.8L20 10 5 3Z"/></svg></i>
+        <i class="fi d1" style="--x:88%;--y:56%"><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V6Z"/><path d="M8 9h8M8 12h5"/></svg></i>
+        <i class="fi d1" style="--x:30%;--y:84%"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg></i>
+        <i class="fi d1" style="--x:62%;--y:86%"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></i>
+        <i class="fi d1" style="--x:79%;--y:76%"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/></svg></i>
+        <i class="fi d2" style="--x:47%;--y:94%"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg></i>
+      </div>
+      <div class="lc-copy">
+        <span class="lc-eye"><b></b>Discovery</span>
+        <h2>Bring us your product, the people who use it and the way work really runs.</h2>
+        <p>Interviews, analytics, support tickets, spreadsheets and your roadmap — we gather everything that shapes the product before anyone draws a screen. No assumptions, and nothing gets lost between teams.</p>
+      </div>
+    </article>
+
+    <!-- 2 · Research -->
+    <article class="lc-step" id="lc-2" data-step="1">
+      <div class="lc-copy">
+        <span class="lc-eye"><b></b>Research</span>
+        <h2>Find where users get lost, and why.</h2>
+        <p>We talk to every role that touches the product and watch how they do real tasks. Patterns turn into a short list of problems worth solving first.</p>
+      </div>
+      <div class="lc-vis">
+        <div class="mk mk-research">
+          <div class="mk-note"><span class="mk-lb">Interview · Operations manager</span><p>“I export everything to Excel just to see which client is waiting on us.”</p></div>
+          <div class="mk-insights">
+            <span class="mk-lb">Insights</span>
+            <div class="ins"><b>4 of 6</b><span>roles rebuild the same report by hand</span></div>
+            <div class="ins"><b>11 min</b><span>to find one order across three tools</span></div>
+            <div class="ins hl"><b>#1</b><span>Status is invisible between teams</span></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3 · Workflows -->
+    <article class="lc-step lc-flip" id="lc-3" data-step="2">
+      <div class="lc-copy">
+        <span class="lc-eye"><b></b>Workflows</span>
+        <h2>Map every role and every handoff on one page.</h2>
+        <p>Who starts the task, who approves it, what each person needs to see. The map shows where work stalls and becomes the blueprint for navigation and permissions.</p>
+      </div>
+      <div class="lc-vis">
+        <div class="mk mk-flow">
+          <div class="lane"><span class="who">Sales</span><span class="node">New order</span><span class="arr"></span><span class="node">Quote</span></div>
+          <div class="lane"><span class="who">Ops</span><span class="gap"></span><span class="node warn">Check stock<em>stalls 2 days</em></span><span class="arr"></span><span class="node">Schedule</span></div>
+          <div class="lane"><span class="who">Finance</span><span class="gap"></span><span class="gap"></span><span class="node">Invoice</span><span class="arr"></span><span class="node ok">Paid</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4 · Prototype -->
+    <article class="lc-step" id="lc-4" data-step="3">
+      <div class="lc-copy">
+        <span class="lc-eye"><b></b>Prototype</span>
+        <h2>Three ways to do the same task, drafted with AI.</h2>
+        <p>AI-assisted design turns one task into several clickable flows in days, not weeks. A designer reviews each one, so you compare real options instead of debating sketches.</p>
+      </div>
+      <div class="lc-vis">
+        <div class="mk mk-proto">
+          <div class="pc"><span class="tag">A</span><i class="w70"></i><i class="row"></i><i class="row"></i><i class="btn"></i></div>
+          <div class="pc pick"><span class="tag">B</span><i class="w60"></i><i class="row hl"></i><i class="row"></i><i class="btn"></i></div>
+          <div class="pc"><span class="tag">C</span><i class="w80"></i><i class="row"></i><i class="row"></i><i class="btn"></i></div>
+          <span class="mk-cap">Task · Remind clients about overdue invoices</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5 · Testing -->
+    <article class="lc-step lc-flip" id="lc-5" data-step="4">
+      <div class="lc-copy">
+        <span class="lc-eye"><b></b>Testing</span>
+        <h2>Users try it before a line of production code.</h2>
+        <p>Real people complete real tasks in the prototype. We measure where they hesitate, fix it, and test again while changes are still cheap.</p>
+      </div>
+      <div class="lc-vis">
+        <div class="mk mk-test">
+          <span class="mk-lb">Task success · 8 users</span>
+          <div class="bar"><span>Flow A</span><i style="--w:50%"></i><b>4/8</b></div>
+          <div class="bar best"><span>Flow B</span><i style="--w:100%"></i><b>8/8</b></div>
+          <div class="bar"><span>Flow C</span><i style="--w:62%"></i><b>5/8</b></div>
+          <div class="mk-quote">“I didn’t have to leave the invoice list. That’s the one.”<span>— Accountant, test session 3</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6 · Design system -->
+    <article class="lc-step" id="lc-6" data-step="5">
+      <div class="lc-copy">
+        <span class="lc-eye"><b></b>Design system</span>
+        <h2>One design system, in Figma and in code.</h2>
+        <p>Components, tokens and states are designed once and shipped as code, so every new screen is consistent and your developers stop rebuilding the same button.</p>
+      </div>
+      <div class="lc-vis">
+        <div class="mk mk-ds">
+          <div class="ds-row"><span class="b b-p">Approve</span><span class="b">Return</span><span class="chip">Awaiting client</span><span class="chip ok">Paid</span></div>
+          <div class="ds-row"><span class="inp">Search orders…</span><span class="tog"><i></i></span></div>
+          <div class="ds-row sw"><i style="--c:#651fff"></i><i style="--c:#212121"></i><i style="--c:#e1e5ea"></i><i style="--c:#ff9102"></i><i style="--c:#2e9b4f"></i></div>
+          <pre class="code"><span class="k">&lt;Button</span> <span class="a">variant</span>=<span class="s">"primary"</span><span class="k">&gt;</span>Approve<span class="k">&lt;/Button&gt;</span></pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7 · Build -->
+    <article class="lc-step lc-flip" id="lc-7" data-step="6">
+      <div class="lc-copy">
+        <span class="lc-eye"><b></b>Build</span>
+        <h2>Ship in phases, at a fixed price for each.</h2>
+        <p>Design engineers build the front end with your team or end to end. Each phase has a clear scope and price, and you decide whether to continue after every release.</p>
+      </div>
+      <div class="lc-vis">
+        <div class="mk mk-build">
+          <div class="ph done"><span class="dot"></span><div><b>Phase 1 · Discovery &amp; prototype</b><span>Fixed price · Delivered</span></div><span class="chip ok">Done</span></div>
+          <div class="ph cur"><span class="dot"></span><div><b>Phase 2 · MVP for the pilot</b><span>Fixed price · 8 weeks</span></div><span class="chip">In progress</span></div>
+          <div class="ph"><span class="dot"></span><div><b>Phase 3 · Roles &amp; reporting</b><span>Scoped after the pilot</span></div><span class="chip muted">Next</span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
   <!-- ========== WHY CIEDEN ========== -->
   <section id="about" class="sec">
     <div class="wrap g2">
