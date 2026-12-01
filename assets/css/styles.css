@@ -653,7 +653,7 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 /* ---------- Selected work: project list + preview that follows hover ---------- */
 .cd-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 40px; }
 .pj { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
-.pj-side { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+.pj-side { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
 .pj-side .pj-list { align-self: stretch; }
 .pj-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .pj-list li { border-bottom: 1px solid var(--line); }
@@ -665,7 +665,7 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .pj-card.on { opacity: 1; }
 .pj-art { aspect-ratio: 4 / 3; border-radius: var(--r-lg); background: var(--pj); display: grid; place-items: center; padding: 24px; }
 .pj-art span { font: 600 var(--fs-h3)/1.2 var(--f-display); letter-spacing: -.015em; color: var(--ink); text-align: center; }
-.pj-card figcaption { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pj-card figcaption { display: flex; flex-direction: column; gap: 10px; }
 .pj-meta { font-size: var(--fs-small); color: var(--grey-400); }
 .pj-card p { font-size: var(--fs-body); line-height: 1.55; color: var(--ink-2); max-width: 56ch; }
 /* active project: no fill, a dot pops up after the name (same dot-to-text ratio as the buttons) */
