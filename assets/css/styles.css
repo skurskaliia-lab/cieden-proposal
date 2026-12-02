@@ -986,3 +986,5 @@ html { scroll-snap-type: y proximity; }
 .hwx-cards { padding: 0; }                                /* no extra air above/below the How cards */
 .ais { margin-top: max(0px, calc(var(--sec-gap) - var(--hdr-h) - 40px)); }   /* heading sits one gap below How */
 #faq.sec { padding-top: calc(var(--sec-gap) - 12px); }    /* the review strip keeps 12px for its shadows */
+/* problem cards: links are black by default */
+#services .pc3 .lnk { color: var(--ink); }
