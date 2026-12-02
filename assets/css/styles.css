@@ -1014,3 +1014,27 @@ html.has-smooth .ais-stage { position: relative; top: auto; }
 .hwx-panel .hw-cap .lnk { color: #f4f4f4; pointer-events: auto; cursor: pointer; font-size: var(--fs-small); }
 .hwx-panel .hw-cap .lnk:hover { color: #f4f4f4; }
 @media (min-width: 901px) { #how .hwx-card:not(.on) .hw-cap .lnk { pointer-events: none; } }   /* hidden cards keep their link inactive */
+
+/* ---------- phones: 3D model rotates only after a tap ---------- */
+.hero-scene.touch-on .scene-canvas { touch-action: none; }
+.hero-scene.touch-on { outline: 0; }
+/* ---------- How we make design decisions: text + card pairs on phones ---------- */
+.hwx-mtext { display: none; }
+@media (max-width: 900px) {
+  #how .hwx-side { display: none; }
+  #how .hwx-cards { display: flex; flex-direction: column; gap: 64px; padding: 0; }
+  #how .hwx-card { display: block; min-height: 0; }
+  #how .hwx-mtext { display: block; margin-bottom: 24px; }
+  #how .hwx-mtext .h2 { margin: 0; }
+  #how .hwx-mtext .lead { margin-top: var(--h-gap-lead); }
+  #how .hwx-card .hwx-panel { opacity: 1 !important; transform: none !important; }
+}
+/* ---------- AI scene on phones: one centred picture per step, less empty space ---------- */
+@media (max-width: 760px) {
+  .ais-stage { padding-top: calc(var(--hdr-h) + 24px); }
+  .ais-scene { transform: none; }
+  .ai-el, .ai-cur { top: 42%; }
+  .ai-cur { display: none; }
+}
+/* ---------- phones: How we start keeps the normal side gutters ---------- */
+@media (max-width: 900px) { #start > .wrap { width: min(var(--maxw), 100% - 2 * var(--side)); padding: 0; border-radius: 0; } }

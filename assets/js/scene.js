@@ -172,13 +172,29 @@ async function init() {
     <div class="scene-tip" hidden></div>`;
   host.appendChild(ui);
   const hint = ui.querySelector('.scene-hint span');
+  // phones: the page scrolls over the model until it is tapped; then one finger rotates it
+  const coarse = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  let touchOn = false;
+  const setTouch = (on) => {
+    if (!coarse || touchOn === on) return;
+    touchOn = on;
+    controls.enabled = on;
+    host.classList.toggle('touch-on', on);
+    hint.textContent = on ? 'Drag to rotate. Tap outside the model to scroll.' : 'Tap the model to rotate it.';
+    if (!on) resumeLater();
+  };
+  if (coarse) {
+    controls.enabled = false;
+    hint.textContent = 'Tap the model to rotate it.';
+    document.addEventListener('pointerdown', e => { if (touchOn && !host.contains(e.target)) setTouch(false); }, { passive: true });
+  }
   const tip = ui.querySelector('.scene-tip');
   const menuBtns = [...ui.querySelectorAll('[data-view]')];
   let current = 'all';
   const choose = (k) => {
     current = k;
     menuBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
-    hint.textContent = VIEWS[k].text;
+    hint.textContent = coarse && !touchOn && k === 'all' ? 'Tap the model to rotate it.' : VIEWS[k].text;
     setView(VIEWS[k]);
     if (k === 'all') resumeLater(1200); else stopIdle();
   };
@@ -236,6 +252,7 @@ async function init() {
     const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
     downAt = null;
     if (moved > 5) return;                 // it was a drag
+    if (coarse && !touchOn) { setTouch(true); return; }   // first tap on a phone: unlock rotation
     const f = pick(e);
     if (f && f !== current) choose(f);
     else if (!f && current !== 'all') choose('all');
@@ -287,7 +304,7 @@ async function init() {
     if ((active || dragging) && visible) requestAnimationFrame(loop); else running = false;
   }
 
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) wake(); }, { threshold: 0.05 }).observe(hero);
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) wake(); else setTouch(false); }, { threshold: 0.05 }).observe(hero);
   new ResizeObserver(() => { fit(); if (current === 'all' && !dragging) setView(VIEWS.all, true); wake(); }).observe(host);
 
   // compile, size to the final layout, render, then reveal

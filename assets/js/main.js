@@ -30,6 +30,9 @@
   }
   const smoothOn = !!smoother;
 
+  /* ---------- every text link ends with an arrow ---------- */
+  $$('.lnk').forEach(a => { if (!a.querySelector('svg')) a.insertAdjacentHTML('beforeend', ARROW); });
+
   /* ---------- footer logo = header logo ---------- */
   const ftrLogo = $('.ftr .logo');
   if (ftrLogo) ftrLogo.innerHTML = $('.hdr .logo').innerHTML;
@@ -475,6 +478,18 @@
       cu: [[180, 120, 1, 0], [180, 120, 1, 0], [60, 40, 1, 1], [140, -20, 1, 0]],
     };
     const TEXT = [0, 1, 2, 3];
+    // phones: a simpler story, one picture per step, centred
+    const HID = [0, 30, .6, 0];
+    const KM = {
+      prompt: [[0, 0, 1, 1], HID, HID, HID],
+      a: [HID, [-62, -14, .86, 1], HID, HID],
+      b: [HID, [0, 0, .86, 1], HID, [0, 0, 1.05, 1]],
+      c: [HID, [62, 14, .86, 1], HID, HID],
+      test: [HID, HID, [0, 0, 1.1, 1], HID],
+    };
+    const phone = window.matchMedia('(max-width: 760px)');
+    const frames = (k) => phone.matches ? (KM[k] || [HID, HID, HID, HID]) : K[k];
+
     const n = TEXT.length;
     const ease = t => -(Math.cos(Math.PI * t) - 1) / 2;   // gentle in-out, no sharp middle
     let tick = false, cur = -1, shown = -1;
@@ -487,7 +502,7 @@
       // short hold on each keyframe, then a long glide to the next
       const t = ease(Math.min(1, Math.max(0, (f - i - .15) / .7)));
       els.forEach(({ el, k }) => {
-        const a = K[k][i], b = K[k][i + 1];
+        const F = frames(k), a = F[i], b = F[i + 1];
         const v = a.map((x, m) => x + (b[m] - x) * t);
         // anything fading in grows out of a small dot
         const o = Math.max(0, Math.min(1, v[3])), g = 1 - Math.pow(1 - o, 3);
