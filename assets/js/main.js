@@ -469,20 +469,16 @@
     sum.addEventListener('click', e => { e.preventDefault(); run(anim ? !opening : !d.open); });
   });
 
-  /* ---------- client strip: drifts left; scrolling down eases it the other way; drag to move it ---------- */
+  /* ---------- client strip: always drifts left; drag to move it ---------- */
   const mq = $('.marquee');
   if (mq && !reduced) {
     const tracks = $$('.marquee-track', mq);
     const W = () => tracks[0].offsetWidth;
     const BASE = 40;                         // px per second
-    let x = 0, v = -BASE, dir = -1, last = performance.now(), lastY = scrollY, drag = null;
-    addEventListener('scroll', () => {
-      const dy = scrollY - lastY; lastY = scrollY;
-      if (Math.abs(dy) > 1) dir = dy > 0 ? 1 : -1;   // down: to the right, up: back to the left
-    }, { passive: true });
+    let x = 0, v = -BASE, last = performance.now(), drag = null;
     const frame = (now) => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
-      if (!drag) { v += (dir * BASE - v) * Math.min(1, dt * 2.2); x += v * dt; }
+      if (!drag) { v += (-BASE - v) * Math.min(1, dt * 2.2); x += v * dt; }
       const w = W();
       if (w) x = ((x % w) - w) % w;
       const t = `translate3d(${x.toFixed(2)}px,0,0)`;
@@ -505,7 +501,6 @@
       if (!drag) return;
       // a flick keeps its momentum, then eases back to the drift
       v = Math.max(-1500, Math.min(1500, drag.vel || v));
-      if (Math.abs(drag.vel) > 20) dir = drag.vel > 0 ? 1 : -1;
       drag = null; mq.classList.remove('dragging');
     };
     mq.addEventListener('pointerup', end); mq.addEventListener('pointercancel', end);
