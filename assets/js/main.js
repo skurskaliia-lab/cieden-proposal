@@ -396,43 +396,58 @@
     const els = $$('[data-k]', ais).map(el => ({ el, k: el.dataset.k }));
     // [x, y, scale, opacity] per keyframe (px from the scene centre)
     const H = 0, K = {
-      canvas: [[0, -30, 1, 1], [-240, -40, .92, 1], [-480, -60, .75, 0], [-480, -70, .7, 0], [-480, -70, .7, 0], [-480, -70, .7, 0]],
-      prompt: [[40, 100, 1, 1], [-200, 110, .92, 1], [-480, 130, .75, 0], [-480, 130, .7, 0], [-480, 130, .7, 0], [-480, 130, .7, 0]],
-      c1: [[-230, -110, 1, 1], [60, -60, .7, 0], [60, -60, .6, 0], [60, -60, .6, H], [60, -60, .6, H], [60, -60, .6, H]],
-      c2: [[220, -90, 1, 1], [200, -40, .7, 0], [200, -40, .6, 0], [200, -40, .6, H], [200, -40, .6, H], [200, -40, .6, H]],
-      c3: [[-200, 150, 1, 1], [100, 120, .7, 0], [100, 120, .6, 0], [100, 120, .6, H], [100, 120, .6, H], [100, 120, .6, H]],
-      a: [[60, 100, .6, 0], [140, 0, .85, .95], [-210, 0, 1, 1], [-210, -20, .95, 1], [-330, 10, .82, .25], [-380, 20, .78, 0]],
-      b: [[60, 100, .6, 0], [190, 15, .85, .95], [0, 0, 1, 1], [0, -20, .95, 1], [0, -30, 1.1, 1], [0, -50, 1.14, 1]],
-      c: [[60, 100, .6, 0], [240, 30, .85, .95], [210, 0, 1, 1], [210, -20, .95, 1], [330, 10, .82, .25], [380, 20, .78, 0]],
-      test: [[0, 230, .9, 0], [0, 230, .9, 0], [0, 220, .9, 0], [0, 165, 1, 1], [0, 220, .9, 0], [0, 240, .9, 0]],
-      ship: [[0, 250, .9, 0], [0, 250, .9, 0], [0, 250, .9, 0], [0, 250, .9, 0], [0, 175, 1, 1], [0, 165, 1, 1]],
-      cd: [[150, 150, 1, 1], [-90, 170, 1, 1], [-330, 160, 1, 0], [-330, 160, 1, 0], [90, 135, 1, 1], [110, 120, 1, 1]],
-      ca: [[-170, 40, 1, 1], [120, 110, 1, 1], [100, 80, 1, 1], [260, 90, 1, 0], [260, 90, 1, 0], [260, 90, 1, 0]],
-      cu: [[260, 160, 1, 0], [260, 160, 1, 0], [180, 120, 1, 0], [60, 40, 1, 1], [140, -20, 1, 0], [140, -20, 1, 0]],
+      canvas: [[-180, -25, 1, 1], [-480, -60, .75, 0], [-480, -70, .7, 0], [-480, -70, .7, 0], [-480, -70, .7, 0]],
+      prompt: [[-95, 120, 1, 1], [-480, 130, .75, 0], [-480, 130, .7, 0], [-480, 130, .7, 0], [-480, 130, .7, 0]],
+      c1: [[-230, -110, .6, 0], [60, -60, .6, 0], [60, -60, .6, H], [60, -60, .6, H], [60, -60, .6, H]],
+      c2: [[220, -90, .6, 0], [200, -40, .6, 0], [200, -40, .6, H], [200, -40, .6, H], [200, -40, .6, H]],
+      c3: [[-200, 150, .6, 0], [100, 120, .6, 0], [100, 120, .6, H], [100, 120, .6, H], [100, 120, .6, H]],
+      a: [[135, -50, .95, 1], [-210, 0, 1, 1], [-210, -20, .95, 1], [-330, 10, .82, 0], [-380, 20, .78, 0]],
+      b: [[192, -33, .95, 1], [0, 0, 1, 1], [0, -20, .95, 1], [0, -30, 1.1, 1], [0, -50, 1.14, 1]],
+      c: [[248, -16, .95, 1], [210, 0, 1, 1], [210, -20, .95, 1], [330, 10, .82, 0], [380, 20, .78, 0]],
+      test: [[0, 220, .9, 0], [0, 220, .9, 0], [0, 165, 1, 1], [0, 220, .9, 0], [0, 240, .9, 0]],
+      ship: [[0, 250, .9, 0], [0, 250, .9, 0], [0, 250, .9, 0], [0, 175, 1, 1], [0, 165, 1, 1]],
+      cd: [[40, 195, 1, 1], [-330, 160, 1, 0], [-330, 160, 1, 0], [90, 135, 1, 1], [110, 120, 1, 1]],
+      ca: [[110, 72, 1, 1], [100, 80, 1, 1], [260, 90, 1, 0], [260, 90, 1, 0], [260, 90, 1, 0]],
+      cu: [[180, 120, 1, 0], [180, 120, 1, 0], [60, 40, 1, 1], [140, -20, 1, 0], [140, -20, 1, 0]],
     };
-    const TEXT = [0, 0, 1, 2, 3, 3];
+    const TEXT = [0, 1, 2, 3, 3];
     const n = TEXT.length;
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    let tick = false, cur = -1;
-    const update = () => {
-      tick = false;
+    let tick = false, cur = -1, shown = -1;
+    const target = () => {
       const r = ais.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    };
+    const draw = (p) => {
       const f = p * (n - 1), i = Math.min(n - 2, Math.floor(f));
-      // hold each keyframe for a moment, then glide to the next
-      const t = ease(Math.min(1, Math.max(0, (f - i - .2) / .6)));
+      // short hold on each keyframe, then a long glide to the next
+      const t = ease(Math.min(1, Math.max(0, (f - i - .08) / .84)));
       els.forEach(({ el, k }) => {
         const a = K[k][i], b = K[k][i + 1];
         const v = a.map((x, m) => x + (b[m] - x) * t);
-        el.style.transform = `translate(-50%, -50%) translate(${v[0].toFixed(1)}px, ${v[1].toFixed(1)}px) scale(${v[2].toFixed(3)})`;
-        el.style.opacity = v[3].toFixed(3);
+        // anything fading in grows out of a small dot
+        const o = Math.max(0, Math.min(1, v[3])), g = 1 - Math.pow(1 - o, 3);
+        const s = v[2] * (.04 + .96 * g);
+        el.style.transform = `translate(-50%, -50%) translate(${v[0].toFixed(1)}px, ${v[1].toFixed(1)}px) scale(${s.toFixed(3)})`;
+        el.style.opacity = Math.min(1, o * 2.5).toFixed(3);
+        el.style.borderRadius = o < .999 && el.classList.contains('ai-el') ? `${Math.round(16 + (1 - g) * 120)}px` : '';
       });
       const step = TEXT[Math.round(f)];
       if (step !== cur) { cur = step; stage.dataset.step = step; }
     };
-    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener('resize', update);
-    update();
+    // the scene eases toward the scroll position, so one swipe carries it smoothly to the next state
+    const loop = () => {
+      const p = target();
+      shown = shown < 0 || reduced ? p : shown + (p - shown) * .14;
+      if (Math.abs(p - shown) < .0004) shown = p;
+      draw(shown);
+      tick = shown !== p;
+      if (tick) requestAnimationFrame(loop);
+    };
+    const kick = () => { if (!tick) { tick = true; requestAnimationFrame(loop); } };
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', kick);
+    loop();
   }
 
   /* ---------- FAQ: collapsed by default; the answer wrapper eases open and closed ---------- */
