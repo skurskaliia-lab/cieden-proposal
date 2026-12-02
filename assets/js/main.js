@@ -421,7 +421,7 @@
     const draw = (p) => {
       const f = p * (n - 1), i = Math.min(n - 2, Math.floor(f));
       // short hold on each keyframe, then a long glide to the next
-      const t = ease(Math.min(1, Math.max(0, (f - i - .08) / .84)));
+      const t = ease(Math.min(1, Math.max(0, (f - i - .22) / .56)));
       els.forEach(({ el, k }) => {
         const a = K[k][i], b = K[k][i + 1];
         const v = a.map((x, m) => x + (b[m] - x) * t);
@@ -430,7 +430,6 @@
         const s = v[2] * (.04 + .96 * g);
         el.style.transform = `translate(-50%, -50%) translate(${v[0].toFixed(1)}px, ${v[1].toFixed(1)}px) scale(${s.toFixed(3)})`;
         el.style.opacity = Math.min(1, o * 2.5).toFixed(3);
-        el.style.borderRadius = o < .999 && el.classList.contains('ai-el') ? `${Math.round(16 + (1 - g) * 120)}px` : '';
       });
       const step = TEXT[Math.round(f)];
       if (step !== cur) { cur = step; stage.dataset.step = step; }
@@ -438,7 +437,7 @@
     // the scene eases toward the scroll position, so one swipe carries it smoothly to the next state
     const loop = () => {
       const p = target();
-      shown = shown < 0 || reduced ? p : shown + (p - shown) * .14;
+      shown = shown < 0 || reduced ? p : shown + (p - shown) * .22;
       if (Math.abs(p - shown) < .0004) shown = p;
       draw(shown);
       tick = shown !== p;
