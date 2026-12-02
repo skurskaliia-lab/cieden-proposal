@@ -384,10 +384,24 @@
     // hover: the strip stops and the person card pops up (CSS); click toggles sound on that video
     let hovered = 0;
     const pause = () => loop.classList.toggle('paused', hovered > 0 || !!loop.querySelector('.rv.sound'));
+    // a card only counts as hovered after the mouse really moves over it:
+    // while the page scrolls under a resting cursor the strip keeps running and nothing pops up
+    let lastScroll = 0;
+    const markScroll = () => { lastScroll = performance.now(); };
+    addEventListener('scroll', markScroll, { passive: true }); addEventListener('smoothscroll', markScroll); addEventListener('wheel', markScroll, { passive: true });
+    const hoverOn = (el) => { if (el.classList.contains('hov')) return; el.classList.add('hov'); hovered++; pause(); };
+    const hoverOff = (el) => { if (!el.classList.contains('hov')) return; el.classList.remove('hov'); hovered = Math.max(0, hovered - 1); pause(); };
     $$('.rv', track).forEach(el => {
-      el.addEventListener('mouseenter', () => { hovered++; pause(); });
-      el.addEventListener('mouseleave', () => { hovered = Math.max(0, hovered - 1); pause(); });
+      el.addEventListener('mousemove', e => {
+        if (!(e.movementX || e.movementY)) return;              // synthetic move caused by scrolling
+        if (performance.now() - lastScroll < 250) return;        // still scrolling
+        hoverOn(el);
+      });
+      el.addEventListener('mouseleave', () => hoverOff(el));
     });
+    // scrolling away while a card is "hovered" drops the hover
+    const dropHover = () => { if (performance.now() - lastScroll < 50) $$('.rv.hov', track).forEach(el => { if (!el.matches(':hover')) hoverOff(el); }); };
+    addEventListener('scroll', dropHover, { passive: true });
     const setSound = (el, on) => {
       const f = el.querySelector('.rv-frame');
       el.classList.toggle('sound', on);
