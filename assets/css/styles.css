@@ -1003,3 +1003,8 @@ html { scroll-snap-type: y proximity; }
   #how .hwx-line.on { transition: opacity .32s ease .18s; }
 }
 @media (max-width: 900px) { #how .ais-snap { display: none; } }
+/* ---------- GSAP ScrollSmoother on: pins replace sticky, native snap off ---------- */
+html.has-smooth { scroll-snap-type: none; scroll-behavior: auto; }
+html.has-smooth .ais-snap { display: none; }
+html.has-smooth .ais-stage { position: relative; top: auto; }
+@media (min-width: 901px) { html.has-smooth #how .hwx { position: relative; top: auto; } }

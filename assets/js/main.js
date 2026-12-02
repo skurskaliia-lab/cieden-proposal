@@ -5,6 +5,31 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ARROW = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
 
+  /* ---------- GSAP ScrollSmoother: smooth scrolling for the whole page ---------- */
+  let smoother = null;
+  if (window.gsap && window.ScrollTrigger && window.ScrollSmoother && !reduced) {
+    gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+    document.documentElement.classList.add('has-smooth');
+    smoother = ScrollSmoother.create({
+      wrapper: '#smooth-wrapper', content: '#smooth-content',
+      smooth: 1.1, effects: false, smoothTouch: false,
+      // the page's own effects read element positions, so let them re-run while the content glides
+      onUpdate: () => dispatchEvent(new Event('smoothscroll'))
+    });
+    // in-page links glide too, stopping just under the navbar
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute('href');
+      const t = id.length > 1 ? document.querySelector(id) : null;
+      if (id.length > 1 && !t) return;
+      e.preventDefault();
+      const off = ($('.hdr') ? $('.hdr').offsetHeight : 0) + 12;
+      smoother.scrollTo(t || 0, true, t ? `top ${off}px` : undefined);
+    });
+  }
+  const smoothOn = !!smoother;
+
   /* ---------- footer logo = header logo ---------- */
   const ftrLogo = $('.ftr .logo');
   if (ftrLogo) ftrLogo.innerHTML = $('.hdr .logo').innerHTML;
@@ -36,6 +61,7 @@
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(syncHeader); } };
   syncHeader();
   window.addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('smoothscroll', onScroll);
   window.addEventListener('resize', onScroll);
 
   const scrim = document.createElement('div');
@@ -227,14 +253,14 @@
     };
     const hwLoop = () => {
       const f = hwProg();
-      hwShown = hwShown < 0 || reduced ? f : hwShown + (f - hwShown) * .2;
+      hwShown = hwShown < 0 || reduced ? f : hwShown + (f - hwShown) * (smoothOn ? 1 : .2);
       if (Math.abs(f - hwShown) < .001) hwShown = f;
       hwDraw(hwShown);
       hwRun = hwShown !== f;
       if (hwRun) requestAnimationFrame(hwLoop);
     };
     const hwKick = () => { if (pinned.matches && !hwRun) { hwRun = true; requestAnimationFrame(hwLoop); } };
-    addEventListener('scroll', hwKick, { passive: true });
+    addEventListener('scroll', hwKick, { passive: true }); addEventListener('smoothscroll', hwKick);
     addEventListener('resize', hwKick);
     pinned.addEventListener('change', () => { if (!pinned.matches) hwCards.forEach(c => { const el = $('.hwx-panel', c); el.style.transform = ''; el.style.opacity = ''; c.style.pointerEvents = ''; }); else hwKick(); });
     setOn(0); if (pinned.matches) { hwShown = -1; hwLoop(); }
@@ -460,14 +486,14 @@
     // the scene eases toward the scroll position, so one swipe carries it smoothly to the next state
     const loop = () => {
       const p = target();
-      shown = shown < 0 || reduced ? p : shown + (p - shown) * .2;
+      shown = shown < 0 || reduced ? p : shown + (p - shown) * (smoothOn ? 1 : .2);
       if (Math.abs(p - shown) < .0004) shown = p;
       draw(shown);
       tick = shown !== p;
       if (tick) requestAnimationFrame(loop);
     };
     const kick = () => { if (!tick) { tick = true; requestAnimationFrame(loop); } };
-    addEventListener('scroll', kick, { passive: true });
+    addEventListener('scroll', kick, { passive: true }); addEventListener('smoothscroll', kick);
     addEventListener('resize', kick);
     loop();
   }
@@ -575,5 +601,37 @@
       }, 350);
     }), { threshold: 1, rootMargin: '0px 0px -12% 0px' });
     counters.forEach(el => cio.observe(el));
+  }
+
+  /* ---------- with ScrollSmoother, pinned scenes use ScrollTrigger pins (CSS sticky can't work inside it) ---------- */
+  if (smoother) {
+    const scenes = [];   // pinned scenes; each has 3 steps between 4 states
+    const aisEl = $('.ais');
+    if (aisEl) scenes.push(ScrollTrigger.create({ trigger: aisEl, start: 'top top', end: 'bottom bottom', pin: '.ais-stage', pinSpacing: false }));
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 901px)', () => {
+      if (!$('#how .hwx')) return;
+      const st = ScrollTrigger.create({ trigger: '#how .hwx', start: 'top top', endTrigger: '#how', end: 'bottom bottom', pin: true, pinSpacing: false });
+      scenes.push(st);
+      return () => scenes.splice(scenes.indexOf(st), 1);
+    });
+    addEventListener('load', () => ScrollTrigger.refresh());
+
+    // one swipe = one step: when a scroll inside a pinned scene settles, glide on to the next state in that direction
+    let lastY = scrollY, dir = 1, endTimer = 0, snapping = false;
+    addEventListener('scroll', () => {
+      const y = scrollY; if (y !== lastY) dir = y > lastY ? 1 : -1; lastY = y;
+      if (snapping) return;
+      clearTimeout(endTimer);
+      endTimer = setTimeout(() => {
+        const sc = scenes.find(s => y > s.start + 2 && y < s.end - 2);
+        if (!sc) return;
+        const step = (sc.end - sc.start) / 3, k = (y - sc.start) / step;
+        const target = sc.start + step * (dir > 0 ? Math.ceil(k - .02) : Math.floor(k + .02));
+        snapping = true;
+        smoother.scrollTo(target, true);
+        setTimeout(() => { snapping = false; lastY = scrollY; }, 700);
+      }, 120);
+    }, { passive: true });
   }
 })();
