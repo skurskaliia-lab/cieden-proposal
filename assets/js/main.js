@@ -242,7 +242,7 @@
     };
     let hwShown = -1, hwRun = false;
     const hwDraw = (f) => {
-      const dist = innerHeight * .55;
+      const dist = innerHeight * .7;   // = scroll length of one step, so cards move at page speed
       hwCards.forEach((c, i) => {
         const d = i - f, o = Math.max(0, 1 - Math.abs(d) * 2.6);
         const el = $('.hwx-panel', c);
@@ -627,8 +627,7 @@
     mm.add('(min-width: 901px)', () => {
       if (!$('#how .hwx')) return;
       const st = ScrollTrigger.create({ trigger: '#how .hwx', start: 'top top', endTrigger: '#how', end: 'bottom bottom', pin: true, pinSpacing: false });
-      scenes.push(st);
-      return () => scenes.splice(scenes.indexOf(st), 1);
+      // no snapping here: the cards simply move with the page, at the same speed as the rest of the site
     });
     addEventListener('load', () => ScrollTrigger.refresh());
 

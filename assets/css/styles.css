@@ -992,7 +992,7 @@ html { scroll-snap-type: y proximity; }
 #how { position: relative; display: flow-root; }   /* keeps the pinned block's scroll room inside the section */
 @media (min-width: 901px) {
   #how .hwx { position: sticky; top: 0; height: 100vh; padding-top: var(--hdr-h); box-sizing: border-box; align-items: center; }
-  #how::after { content: ""; display: block; height: 180vh; }   /* scroll room while the block stays pinned */
+  #how::after { content: ""; display: block; height: 210vh; }   /* scroll room while the block stays pinned */
   #how .hwx-side { position: static; height: auto; max-height: none; }
   #how .hwx-lines { display: grid; min-height: 0; }
   #how .hwx-line { position: relative; inset: auto; grid-area: 1 / 1; align-self: center; }
