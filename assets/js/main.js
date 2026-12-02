@@ -412,7 +412,7 @@
     };
     const TEXT = [0, 1, 2, 3, 3];
     const n = TEXT.length;
-    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const ease = t => -(Math.cos(Math.PI * t) - 1) / 2;   // gentle in-out, no sharp middle
     let tick = false, cur = -1, shown = -1;
     const target = () => {
       const r = ais.getBoundingClientRect();
@@ -421,7 +421,7 @@
     const draw = (p) => {
       const f = p * (n - 1), i = Math.min(n - 2, Math.floor(f));
       // short hold on each keyframe, then a long glide to the next
-      const t = ease(Math.min(1, Math.max(0, (f - i - .22) / .56)));
+      const t = ease(Math.min(1, Math.max(0, (f - i - .15) / .7)));
       els.forEach(({ el, k }) => {
         const a = K[k][i], b = K[k][i + 1];
         const v = a.map((x, m) => x + (b[m] - x) * t);
@@ -437,7 +437,7 @@
     // the scene eases toward the scroll position, so one swipe carries it smoothly to the next state
     const loop = () => {
       const p = target();
-      shown = shown < 0 || reduced ? p : shown + (p - shown) * .22;
+      shown = shown < 0 || reduced ? p : shown + (p - shown) * .18;
       if (Math.abs(p - shown) < .0004) shown = p;
       draw(shown);
       tick = shown !== p;

@@ -750,7 +750,7 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .ais { position: relative; height: 420vh; margin-top: var(--sec-gap); }
 .ais-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; grid-template-rows: auto 1fr; padding-top: calc(var(--hdr-h) + 40px); }
 .ais-text { position: relative; height: 2.3em; font-size: clamp(34px, 4.4vw, 64px); text-align: center; }
-.ais-line { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 18ch; font: 600 1em/1.05 var(--f-display); letter-spacing: -.035em; text-wrap: balance; opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.ais-line { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 18ch; font: 600 1em/1.05 var(--f-display); letter-spacing: -.035em; text-wrap: balance; opacity: 0; transform: translateY(20px); transition: opacity .4s ease, transform .45s cubic-bezier(.2, .7, .2, 1); }
 .ais-stage[data-step="0"] .ais-line[data-s="0"], .ais-stage[data-step="1"] .ais-line[data-s="1"], .ais-stage[data-step="2"] .ais-line[data-s="2"], .ais-stage[data-step="3"] .ais-line[data-s="3"] { opacity: 1; transform: none; }
 .ais-scene { position: relative; transform: scale(1.12); transform-origin: 50% 46%; }
 .ai-el, .ai-cur { position: absolute; left: 50%; top: 46%; will-change: transform, opacity; }
