@@ -148,7 +148,7 @@
   if (hwPanels.length) {
     const st = { t: 0, role: 'pm', f: 0, s: 1 };
     const cap = (name, sub, href) =>
-      `<div class="hw-cap"><span class="hw-case"><b>${name}</b> · ${sub}</span><a class="lnk" href="${href}" target="_blank" rel="noopener">Read the case${ARROW}</a></div>`;
+      `<div class="hw-cap"><span class="hw-case"><b>${name}</b> · ${sub}</span><a class="lnk" href="${href}" target="_blank" rel="noopener">Read case study${ARROW}</a></div>`;
     const road = [
       { name: 'Online booking', col: 0, note: 'Front-desk staff asked for it most. It reuses the existing calendar, so it ships first.', v: 'High', e: 'Low' },
       { name: 'Visit reminders', col: 0, note: 'Fewer no-shows for every clinic, built on the same booking data.', v: 'High', e: 'Low' },
@@ -209,6 +209,7 @@
     };
     hwPanels.forEach((el, i) => {
       render(i);
+      if (i > 0) $$('button', el).forEach(b => b.tabIndex = -1);
     });
     // the Oak dining table card: switch between the project manager and client views
     hwPanels[0].addEventListener('click', e => {

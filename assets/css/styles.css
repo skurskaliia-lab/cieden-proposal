@@ -1008,3 +1008,9 @@ html.has-smooth { scroll-snap-type: none; scroll-behavior: auto; }
 html.has-smooth .ais-snap { display: none; }
 html.has-smooth .ais-stage { position: relative; top: auto; }
 @media (min-width: 901px) { html.has-smooth #how .hwx { position: relative; top: auto; } }
+/* Selected work: case studies link black by default */
+#work .pj-side .lnk { color: var(--ink); }
+/* How cards: "Read case study" top right, light on the dark panel, the only live link in a mockup */
+.hwx-panel .hw-cap .lnk { color: #f4f4f4; pointer-events: auto; cursor: pointer; font-size: var(--fs-small); }
+.hwx-panel .hw-cap .lnk:hover { color: #f4f4f4; }
+@media (min-width: 901px) { #how .hwx-card:not(.on) .hw-cap .lnk { pointer-events: none; } }   /* hidden cards keep their link inactive */
