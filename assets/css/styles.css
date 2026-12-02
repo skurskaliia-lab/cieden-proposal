@@ -980,3 +980,9 @@ html { scroll-snap-type: y proximity; }
 #start { background: #1c1c1f; color: #f4f4f4; padding-block: var(--sec-gap); }
 #start > .wrap, #start > .wrap:hover { background: none; border-radius: 0; padding: 0; }
 @media (max-width: 900px) { #start > .wrap { width: auto; padding: 0; border-radius: 0; } }
+/* ---------- equal spacing between sections: one --sec-gap between neighbouring content ---------- */
+#services.sec { padding-top: var(--sec-gap); }
+#work { padding-bottom: var(--sec-gap); }                 /* the dark How we start block follows */
+.hwx-cards { padding: 0; }                                /* no extra air above/below the How cards */
+.ais { margin-top: max(0px, calc(var(--sec-gap) - var(--hdr-h) - 40px)); }   /* heading sits one gap below How */
+#faq.sec { padding-top: calc(var(--sec-gap) - 12px); }    /* the review strip keeps 12px for its shadows */
