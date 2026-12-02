@@ -179,12 +179,14 @@ async function init() {
     if (!coarse || touchOn === on) return;
     touchOn = on;
     controls.enabled = on;
+    canvas.style.touchAction = on ? 'none' : 'pan-y';   // OrbitControls forces 'none'; keep page scroll until tapped
     host.classList.toggle('touch-on', on);
     hint.textContent = on ? 'Drag to rotate. Tap outside the model to scroll.' : 'Tap the model to rotate it.';
     if (!on) resumeLater();
   };
   if (coarse) {
     controls.enabled = false;
+    canvas.style.touchAction = 'pan-y';
     hint.textContent = 'Tap the model to rotate it.';
     document.addEventListener('pointerdown', e => { if (touchOn && !host.contains(e.target)) setTouch(false); }, { passive: true });
   }
