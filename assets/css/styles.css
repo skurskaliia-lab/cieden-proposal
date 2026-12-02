@@ -951,3 +951,19 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
   .rv-loop { overflow-x: auto; }
   .rv-in { opacity: 1; transform: none; }
 }
+
+/* ---------- one rhythm under every section heading: 24px to a lead line, 48px to content ---------- */
+:root { --h-gap-lead: 24px; --h-gap: 48px; }
+@media (max-width: 700px) { :root { --h-gap-lead: 16px; --h-gap: 32px; } }
+.pc3-h, #how .hwx-line .h2, #start .wrap > .h2, .contact-copy .h2 { margin-bottom: 0; }
+#services .pc3-h { margin-bottom: var(--h-gap); }
+#how .hwx-line .lead, .contact-copy .h2 + .lead { margin-top: var(--h-gap-lead); }
+#work .cd-head { margin-bottom: var(--h-gap); }
+#start .wrap > .h2 { margin-bottom: var(--h-gap); }
+#start .phases { margin-top: 0; }
+#reviews .rv-head { margin-bottom: var(--h-gap); }
+#reviews .rv-loop { margin-top: 0; }
+#faq .g2 { row-gap: var(--h-gap); }
+#faq .g2-head { margin-bottom: 0; }
+#faq .faq { margin-top: 0; }
+#how .hwx-line { gap: 0; row-gap: 0; }
