@@ -285,6 +285,10 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 .marquee-track { list-style: none; margin: 0; padding: 0; display: flex; flex: none; gap: 64px; padding-right: 64px; animation: marquee 45s linear infinite; will-change: transform; }
 .marquee-track li { font: 600 20px/1 var(--f-display); letter-spacing: -.01em; color: rgba(244, 244, 244, .5); white-space: nowrap; }
 @keyframes marquee { to { transform: translateX(-100%); } }
+/* client strip: JS-driven (direction follows scroll) and draggable */
+.marquee { cursor: grab; touch-action: pan-y; user-select: none; }
+.marquee.dragging { cursor: grabbing; }
+.marquee-track { animation: none; }
 
 /* ==========================================================================
    WHERE CAN WE HELP
