@@ -998,9 +998,7 @@ html { scroll-snap-type: y proximity; }
   #how .hwx-line { position: relative; inset: auto; grid-area: 1 / 1; align-self: center; }
   #how .hwx-cards { display: grid; gap: 0; padding: 0; align-items: center; }
   #how .hwx-card { grid-area: 1 / 1; min-height: 0; }
-  #how .hwx-card .hwx-panel { opacity: 0; transition: opacity .22s ease; }
-  #how .hwx-card.on .hwx-panel { opacity: 1; transition: opacity .32s ease .18s; }   /* the old card is gone before the new one shows */
-  #how .hwx-card:not(.on) { pointer-events: none; }
+  #how .hwx-card .hwx-panel { transition: none; will-change: transform, opacity; }   /* position + fade come from the scroll (JS) */
   #how .hwx-line { transition: opacity .22s ease; }
   #how .hwx-line.on { transition: opacity .32s ease .18s; }
 }

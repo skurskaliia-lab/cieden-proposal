@@ -206,10 +206,38 @@
     };
     const pickHw = new IntersectionObserver(es => es.forEach(e => { if (!pinned.matches && e.isIntersecting) setOn(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
     hwCards.forEach(c => pickHw.observe(c));
-    let hwTick = false;
-    addEventListener('scroll', () => { if (pinned.matches && !hwTick) { hwTick = true; requestAnimationFrame(() => { hwTick = false; pickByScroll(); }); } }, { passive: true });
-    addEventListener('resize', () => { if (pinned.matches) pickByScroll(); });
-    setOn(0); if (pinned.matches) pickByScroll();
+    // desktop: cards travel up through the pinned block (text stays in place and cross-fades).
+    // Each card fades out well before the next one fades in, so only one is ever on screen.
+    const hwProg = () => {
+      const r = hwSec.getBoundingClientRect(), pad = parseFloat(getComputedStyle(hwSec).paddingTop);
+      const travel = hwSec.offsetHeight - pad - innerHeight;
+      return Math.min(1, Math.max(0, -(r.top + pad) / Math.max(1, travel))) * (hwCards.length - 1);
+    };
+    let hwShown = -1, hwRun = false;
+    const hwDraw = (f) => {
+      const dist = innerHeight * .55;
+      hwCards.forEach((c, i) => {
+        const d = i - f, o = Math.max(0, 1 - Math.abs(d) * 2.6);
+        const el = $('.hwx-panel', c);
+        el.style.transform = `translate3d(0, ${(d * dist).toFixed(1)}px, 0)`;
+        el.style.opacity = o.toFixed(3);
+        c.style.pointerEvents = o > .9 ? '' : 'none';
+      });
+      setOn(Math.round(f));
+    };
+    const hwLoop = () => {
+      const f = hwProg();
+      hwShown = hwShown < 0 || reduced ? f : hwShown + (f - hwShown) * .2;
+      if (Math.abs(f - hwShown) < .001) hwShown = f;
+      hwDraw(hwShown);
+      hwRun = hwShown !== f;
+      if (hwRun) requestAnimationFrame(hwLoop);
+    };
+    const hwKick = () => { if (pinned.matches && !hwRun) { hwRun = true; requestAnimationFrame(hwLoop); } };
+    addEventListener('scroll', hwKick, { passive: true });
+    addEventListener('resize', hwKick);
+    pinned.addEventListener('change', () => { if (!pinned.matches) hwCards.forEach(c => { const el = $('.hwx-panel', c); el.style.transform = ''; el.style.opacity = ''; c.style.pointerEvents = ''; }); else hwKick(); });
+    setOn(0); if (pinned.matches) { hwShown = -1; hwLoop(); }
   }
 
   /* ---------- Reviews ---------- */
