@@ -194,27 +194,22 @@
     });
     // the card crossing the middle of the screen picks the text on the left
     const hwCards = $$('.hwx-card'), hwLines = $$('.hwx-line');
-    const setOn = (i) => { hwLines.forEach((l, n) => l.classList.toggle('on', n === i)); hwCards.forEach((c, n) => c.classList.toggle('on', n === i)); };
-    const pickHw = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
+    let hwCur = -1;
+    const setOn = (i) => { if (i === hwCur) return; hwCur = i; hwLines.forEach((l, n) => l.classList.toggle('on', n === i)); hwCards.forEach((c, n) => c.classList.toggle('on', n === i)); };
+    // desktop: the block is pinned and the scroll position picks one card at a time
+    const hwSec = $('#how'), pinned = matchMedia('(min-width: 901px)');
+    const pickByScroll = () => {
+      const r = hwSec.getBoundingClientRect(), pad = parseFloat(getComputedStyle(hwSec).paddingTop);
+      const travel = hwSec.offsetHeight - pad - innerHeight;
+      const p = Math.min(1, Math.max(0, -(r.top + pad) / Math.max(1, travel)));
+      setOn(Math.round(p * (hwCards.length - 1)));
+    };
+    const pickHw = new IntersectionObserver(es => es.forEach(e => { if (!pinned.matches && e.isIntersecting) setOn(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
     hwCards.forEach(c => pickHw.observe(c));
-    setOn(0);
-    // cards fade in as they line up with the text on the left and fade out as they pass it
-    const hwText = $('.hwx-lines');
-    if (hwText && !reduced) {
-      let ticking = false;
-      const fade = () => {
-        ticking = false;
-        const t = hwText.getBoundingClientRect(), tc = t.top + t.height / 2;
-        hwCards.forEach(c => {
-          const r = c.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - tc);
-          const hold = r.height * .25, span = r.height * .6;
-          const o = Math.max(0, Math.min(1, 1 - (d - hold) / span));
-          $('.hwx-panel', c).style.opacity = o.toFixed(3);
-        });
-      };
-      const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(fade); } };
-      addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); fade();
-    }
+    let hwTick = false;
+    addEventListener('scroll', () => { if (pinned.matches && !hwTick) { hwTick = true; requestAnimationFrame(() => { hwTick = false; pickByScroll(); }); } }, { passive: true });
+    addEventListener('resize', () => { if (pinned.matches) pickByScroll(); });
+    setOn(0); if (pinned.matches) pickByScroll();
   }
 
   /* ---------- Reviews ---------- */

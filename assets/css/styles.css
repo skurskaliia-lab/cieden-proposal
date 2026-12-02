@@ -988,3 +988,20 @@ html { scroll-snap-type: y proximity; }
 #faq.sec { padding-top: calc(var(--sec-gap) - 12px); }    /* the review strip keeps 12px for its shadows */
 /* problem cards: links are black by default */
 #services .pc3 .lnk { color: var(--ink); }
+/* ---------- How we make design decisions: pinned block, one card at a time ---------- */
+#how { position: relative; display: flow-root; }   /* keeps the pinned block's scroll room inside the section */
+@media (min-width: 901px) {
+  #how .hwx { position: sticky; top: 0; height: 100vh; padding-top: var(--hdr-h); box-sizing: border-box; align-items: center; }
+  #how::after { content: ""; display: block; height: 180vh; }   /* scroll room while the block stays pinned */
+  #how .hwx-side { position: static; height: auto; max-height: none; }
+  #how .hwx-lines { display: grid; min-height: 0; }
+  #how .hwx-line { position: relative; inset: auto; grid-area: 1 / 1; align-self: center; }
+  #how .hwx-cards { display: grid; gap: 0; padding: 0; align-items: center; }
+  #how .hwx-card { grid-area: 1 / 1; min-height: 0; }
+  #how .hwx-card .hwx-panel { opacity: 0; transition: opacity .22s ease; }
+  #how .hwx-card.on .hwx-panel { opacity: 1; transition: opacity .32s ease .18s; }   /* the old card is gone before the new one shows */
+  #how .hwx-card:not(.on) { pointer-events: none; }
+  #how .hwx-line { transition: opacity .22s ease; }
+  #how .hwx-line.on { transition: opacity .32s ease .18s; }
+}
+@media (max-width: 900px) { #how .ais-snap { display: none; } }
