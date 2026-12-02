@@ -180,6 +180,7 @@ async function init() {
     menuBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === k)));
     hint.textContent = VIEWS[k].text;
     setView(VIEWS[k]);
+    if (k === 'all') resumeLater(1200); else stopIdle();
   };
   menuBtns.forEach(b => b.addEventListener('click', () => choose(b.dataset.view)));
 
@@ -188,7 +189,7 @@ async function init() {
     const d = THREE.MathUtils.clamp(dir.length() * f, controls.minDistance, controls.maxDistance);
     tween = { t: 0, fromT: controls.target.clone(), fromP: camera.position.clone(),
       to: { target: controls.target.clone(), pos: controls.target.clone().add(dir.setLength(d)) } };
-    wake();
+    stopIdle(); wake(); resumeLater(4000);
   };
   ui.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => zoomBy(+b.dataset.zoom > 0 ? 1.25 : 0.8)));
   // trackpad pinch (ctrl+wheel) zooms; a normal wheel keeps scrolling the page
@@ -197,7 +198,7 @@ async function init() {
     e.preventDefault();
     const dir = camera.position.clone().sub(controls.target);
     const d = THREE.MathUtils.clamp(dir.length() * (1 + e.deltaY * 0.01), controls.minDistance, controls.maxDistance);
-    camera.position.copy(controls.target).add(dir.setLength(d)); wake();
+    camera.position.copy(controls.target).add(dir.setLength(d)); stopIdle(); wake(); resumeLater(4000);
   }, { passive: false });
 
   // hover: which floor is under the pointer
@@ -240,21 +241,33 @@ async function init() {
     else if (!f && current !== 'all') choose('all');
   });
   controls.addEventListener('start', () => { dragging = true; tween = null; canvas.style.cursor = 'grabbing'; stopIdle(); });
-  controls.addEventListener('end', () => { dragging = false; canvas.style.cursor = 'grab'; });
+  controls.addEventListener('end', () => { dragging = false; canvas.style.cursor = 'grab'; resumeLater(); });
   controls.addEventListener('change', wake);
 
   /* ---------- render loop (on demand) ---------- */
   let running = false, visible = true, last = performance.now();
   // a gentle idle sway until the visitor touches the model
   let idle = !reduced, idleT = 0;
-  function stopIdle() { idle = false; }
+  let resumeTimer = 0;
+  function stopIdle() { idle = false; clearTimeout(resumeTimer); }
+  // after any interaction, a short pause, then glide back to the overview and pick the sway up again
+  function resumeLater(delay = 2500) {
+    if (reduced) return;
+    stopIdle();
+    resumeTimer = setTimeout(() => {
+      if (dragging || current !== 'all') return;
+      setView(VIEWS.all);
+      if (tween) tween.dur = 1.8;
+      idleT = 0; idle = true; wake();
+    }, delay);
+  }
   function wake() { if (!running && visible) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
   const ease = t => 1 - Math.pow(1 - t, 3);
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     let active = false;
     if (tween) {
-      tween.t = Math.min(1, tween.t + dt / 0.9);
+      tween.t = Math.min(1, tween.t + dt / (tween.dur || 0.9));
       const k = ease(tween.t);
       controls.target.lerpVectors(tween.fromT, tween.to.target, k);
       camera.position.lerpVectors(tween.fromP, tween.to.pos, k);
@@ -264,7 +277,8 @@ async function init() {
       idleT += dt;
       const off = camera.position.clone().sub(controls.target);
       const sph = new THREE.Spherical().setFromVector3(off);
-      sph.theta = baseAz + Math.sin(idleT * 0.25) * 0.12;
+      const ramp = Math.min(1, idleT / 3), soft = ramp * ramp * (3 - 2 * ramp);   // the sway fades in, no jolt
+      sph.theta = baseAz + Math.sin(idleT * 0.25) * 0.12 * soft;
       camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph));
       active = true;
     }
