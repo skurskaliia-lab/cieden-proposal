@@ -437,7 +437,7 @@
     // the scene eases toward the scroll position, so one swipe carries it smoothly to the next state
     const loop = () => {
       const p = target();
-      shown = shown < 0 || reduced ? p : shown + (p - shown) * .18;
+      shown = shown < 0 || reduced ? p : shown + (p - shown) * .2;
       if (Math.abs(p - shown) < .0004) shown = p;
       draw(shown);
       tick = shown !== p;

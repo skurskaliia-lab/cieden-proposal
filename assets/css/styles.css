@@ -971,3 +971,8 @@ a.dd-lb:hover, a.dd-lb:focus-visible { color: #f4f4f4; }
 #faq .g2-head { margin-bottom: 0; }
 #faq .faq { margin-top: 0; }
 #how .hwx-line { gap: 0; row-gap: 0; }
+/* AI scene: one swipe = one step (short track + gentle snap at every step) */
+html { scroll-snap-type: y proximity; }
+.ais { height: 320vh; }
+.ais-snap { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: calc(-1 * (var(--hdr-h) + 12px)); }
+@media (max-width: 760px) { .ais { height: 320vh; } }
