@@ -976,3 +976,7 @@ html { scroll-snap-type: y proximity; }
 .ais { height: 320vh; }
 .ais-snap { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: calc(-1 * (var(--hdr-h) + 12px)); }
 @media (max-width: 760px) { .ais { height: 320vh; } }
+/* How we start: dark background runs the full width of the screen */
+#start { background: #1c1c1f; color: #f4f4f4; padding-block: var(--sec-gap); }
+#start > .wrap, #start > .wrap:hover { background: none; border-radius: 0; padding: 0; }
+@media (max-width: 900px) { #start > .wrap { width: auto; padding: 0; border-radius: 0; } }
