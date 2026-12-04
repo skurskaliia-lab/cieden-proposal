@@ -228,10 +228,6 @@
    ========================================================================== */
 .hb-eyebrow { display: block; margin-bottom: 14px; font: 500 12.5px/1.2 var(--f-text); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
 
-/* hero: client logos instead of names */
-.marquee-track li img { display: block; height: 30px; width: auto; opacity: .62; filter: grayscale(1) brightness(1.6); transition: opacity .3s; }
-.marquee-track li img:hover { opacity: 1; }
-.marquee-track { gap: 72px; padding-right: 72px; align-items: center; }
 
 /* challenge: three quotes, services reveal on hover */
 .hb-ch .h2 { margin: 0 0 var(--h-gap); }
@@ -301,8 +297,7 @@
   .hb-pl-grid, .hb-en-grid { grid-template-columns: 1fr; gap: 40px; }
   .hb-pl-head, .hb-en-head { flex-direction: column; align-items: flex-start; }
   .hb-en-card { padding: 28px 24px; }
-  .marquee-track li img { height: 24px; }
-}
+  }
 
 /* ---------- What we believe in: numbered principles; the active one opens and picks the case on the right ---------- */
 .wb-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 64px; margin-bottom: var(--h-gap); }
