@@ -415,3 +415,65 @@
 
 /* headings in one colour: no grey second half */
 .q-dim { color: inherit; }
+
+/* ==========================================================================
+   ONE DESIGN SYSTEM for both pages (overrides everything above on page B)
+   colours: ink #1c1c1f · light #f4f4f4 · greys from the site scale only
+   type:    Gilroy 400 text / 600 headings, sizes from the site type scale
+   radii:   12 (cards) · 8 (controls, inner cards) · 6 (tags) · circles
+   lines:   1px var(--line) everywhere
+   (product mock-ups keep their own product colours)
+   ========================================================================== */
+.qv {
+  --q-bg: var(--white); --q-card: var(--grey-50); --q-card-2: var(--white); --q-line: var(--line);
+  --q-ink: var(--ink); --q-text: var(--ink-2); --q-mute: var(--mute);
+  --q-slate: var(--grey-600); --q-slate-2: var(--grey-400); --q-slate-3: var(--grey-100);
+}
+.qv .q-sec { background: var(--white); color: var(--ink); }
+/* type: same scale and weights as page A */
+.qv .q-sec .h2 { font-size: var(--fs-h2); font-weight: 600; line-height: 1.08; letter-spacing: -.03em; color: var(--ink); }
+.q-card h3, .qv #practice .ip-t, .qv #work .hb-pl-meta b, .qv #engage .hb-en-card h3, .qv #believe .wb-card-h b { font-size: var(--fs-h3); font-weight: 600; letter-spacing: -.015em; line-height: 1.2; }
+.qv #believe .wb-tx b, .qv #faq .faq summary, .q-rt { font-size: var(--fs-h4); font-weight: 600; letter-spacing: -.01em; }
+.qv #believe .wb-tx b { font-size: clamp(20px, 1.9vw, 26px); color: var(--grey-400); }
+.qv #believe .wb-tab.on .wb-tx b { color: var(--ink); }
+.q-chq { font-size: var(--fs-h3); font-weight: 600; color: var(--ink); }
+.q-q blockquote { font-size: var(--fs-lead); font-weight: 400; line-height: 1.55; }
+.q-card p, .q-stat p, .qv #practice .ip-d, .qv .q-sec .lead, .hb-en-card > p, .q-rate { font-size: var(--fs-body); font-weight: 400; color: var(--ink-2); }
+.q-num { font-weight: 600; letter-spacing: -.04em; }
+.q-mono, .q-eyebrow, .hb-pl-k, .ip-case-k, .ip-case-tag, .hb-en-sub, .hb-en-k, .q-q figcaption em, .q-ct, .qv #believe .wb-n, .qv #believe .wb-card figcaption span { font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--mute); }
+.qv .q-sec .lnk { font-weight: 600; color: var(--ink); }
+/* surfaces: filled cards = grey-50, raised cards = outlined on the page colour */
+.q-card, .qv #practice .ip-case, .qv #believe .wb-card, .qv #work .hb-pl-img, .q-tabs { background: var(--grey-50); box-shadow: none; }
+.q-stat, .q-q, .qv #engage .hb-en-card, .q-arr, .q-chip { background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+.q-q { box-shadow: inset 0 0 0 1px var(--line); }
+.q-chip:hover, .q-arr:hover { box-shadow: inset 0 0 0 1px var(--grey-200); }
+.q-arr:hover, .q-chip.on, .q-tab.on { background: var(--ink); color: var(--white); box-shadow: none; }
+.q-chip span { background: var(--grey-50); color: var(--mute); }
+.q-chip.on span { background: rgba(244, 244, 244, .14); color: var(--white); }
+.qv #practice .ip-case-go i { background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+.qv #practice .ip-case-go:hover i { background: var(--ink); color: var(--white); box-shadow: none; }
+/* frames around live interfaces: neutral grey, no slate tint */
+.qv #practice .ip-shot { background: var(--grey-100); }
+.qv #practice .ip-shot::after { box-shadow: none; }
+.qv #practice .om, .qv #practice .tdr { box-shadow: 0 16px 40px rgba(28, 28, 31, .14); }
+/* accents that were slate → the site greys */
+.q-bar { background: var(--grey-50); } .q-bar i { background: var(--ink); }
+.q-pin { background: var(--grey-400); } .q-pin.on { background: var(--ink); }
+.q-pin i { box-shadow: 0 0 0 0 rgba(28, 28, 31, .35); }
+@keyframes q-ping { 0% { box-shadow: 0 0 0 0 rgba(28, 28, 31, .35); } 100% { box-shadow: 0 0 0 16px rgba(28, 28, 31, 0); } }
+.q-w { color: var(--grey-300); }
+.q-qm { fill: var(--grey-300); }
+.q-av { background: var(--grey-50); } .q-av svg { stroke: var(--grey-500); }
+.q-rt { color: var(--grey-400); } .q-rt:hover, .q-rt.on { color: var(--ink); } .q-rt-bar { background: var(--ink); }
+.q-rv-tabs, .wb-list, .wb-list li, .hb-pl-head, .hb-en-card > p { border-color: var(--line); }
+.wb-prog { background: var(--ink); }
+.q-pin-tip { background: var(--ink); color: var(--white); border-radius: var(--r-md); }
+/* radii: 12 / 8 / 6 only */
+.q-card, .q-stat, .q-q, .qv #practice .ip-shot, .qv #practice .ip-case, .qv #believe .wb-card, .qv #work .hb-pl-img, .qv #engage .hb-en-card { border-radius: var(--r-lg); }
+.q-tabs { border-radius: var(--r-lg); padding: 4px; }
+.q-tab, .q-arr, .q-chip, .qv #practice .ip-case-go i, .qv #believe .wb-art, .qv #practice .om, .qv #practice .tdr { border-radius: var(--r-md); }
+.q-chip span, .hb-ch-tags span { border-radius: var(--r-sm); }
+/* last strays: only 400/600, greys from the scale */
+.qv #practice .ip-case-go, .qv #engage .hb-check li, .qv #engage .hb-price b { font-weight: 600; }
+.q-w:empty { background: var(--grey-100) !important; }
+.q-bar, .q-bar i { border-radius: var(--r-sm); }
