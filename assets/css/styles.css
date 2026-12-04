@@ -1081,3 +1081,6 @@ html.has-smooth .ais-stage { position: relative; top: auto; }
 .qv { --q-sans: Gilroy, "Gilroy fallback", system-ui, sans-serif; --q-mono: Gilroy, "Gilroy fallback", system-ui, sans-serif; }
 html body, body *, body *::before, body *::after, input, textarea, select, button { font-family: Gilroy, "Gilroy fallback", system-ui, -apple-system, "Segoe UI", sans-serif !important; }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* A/B switch hidden (kept in the markup; remove this rule to show it again) */
+.variant { display: none !important; }
