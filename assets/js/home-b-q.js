@@ -95,3 +95,25 @@
     new IntersectionObserver(([en]) => { vis = en.isIntersecting; arm(); }, { threshold: .35 }).observe(sec);
   }
 })();
+
+// What we believe in: each case picture is drawn at 560x385 and stepped through one function while its card is open
+(() => {
+  const arts = [...document.querySelectorAll('#believe .wb-art')];
+  if (!arts.length) return;
+  const fit = () => arts.forEach(a => a.style.setProperty('--ws', (a.clientWidth / 560).toFixed(4)));
+  new ResizeObserver(fit).observe(document.querySelector('#believe')); fit();
+  const MAX = [4, 7, 4, 5, 3, 4];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let step = 0, hold = 0, vis = false, cur = -1;
+  const tick = () => {
+    const card = document.querySelector('#believe .wb-card.on'); if (!card) return;
+    const i = +card.dataset.i, st = card.querySelector('.wbs');
+    if (i !== cur) { cur = i; step = 0; hold = 0; document.querySelectorAll('#believe .wbs').forEach(w => w.dataset.s = '0'); }
+    if (reduced) { st.dataset.s = MAX[i]; return; }
+    if (!vis) return;
+    if (step < MAX[i]) step++; else if (++hold > 2) { step = 0; hold = 0; }
+    st.dataset.s = String(step);
+  };
+  setInterval(tick, 1100); tick();
+  new IntersectionObserver(([en]) => { vis = en.isIntersecting; }, { threshold: .2 }).observe(document.querySelector('#believe'));
+})();
