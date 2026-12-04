@@ -109,3 +109,64 @@
 @media (prefers-reduced-motion: reduce) {
   .td-m { transition: none; } .td-live i, .td-typing i { animation: none; } .om-bar i { transition: none; }
 }
+
+/* ==========================================================================
+   v2: layout after inside-build (light frame, case card with round arrow),
+   Omnilert in its own product colours, one animated function per interface
+   ========================================================================== */
+.ip-shot { background: #e9e9e4; box-shadow: inset 0 0 0 1px rgba(28, 28, 31, .04); }
+.ip-shot.td-frame { background: #e6e6e6; }
+.ip-col:nth-child(2) .ip-shot { background: #e6e6e6; }
+.ip-t { margin-top: 26px; }
+.ip-case { margin-top: 22px; padding: 20px 22px; border-radius: var(--r-md); background: #ebebeb; box-shadow: none; gap: 8px; }
+.ip-case-k { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.ip-case p { font-weight: 600; }
+.ip-case-go { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-weight: 600; font-size: 15px; color: var(--ink); }
+.ip-case-go i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--grey-200); transition: background .25s, color .25s, box-shadow .25s, transform .25s; }
+.ip-case-go i svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ip-case-go:hover i { background: var(--ink); color: #f4f4f4; box-shadow: none; transform: rotate(45deg); }
+
+/* Omnilert palette (from the product): warm off-white surfaces, lime brand, green/amber meters */
+.om { --om-bg: #e9e9e4; --om-sur: #fafaf7; --om-sub: #f2f2ee; --om-line: #e4e4de; --om-ink: #1d1d1b; --om-mute: #7d7d77; --om-lime: #7cb342; --om-lime-bg: #e3efd3; --om-ok: #22a447; --om-ok-bg: #eaf7ee; --om-ok-line: #bfe6cb; --om-amber: #f5a524; --om-green: #45d36b;
+  font-family: Inter, -apple-system, "Segoe UI", var(--f-text); color: var(--om-ink); }
+.om-rail { gap: 13px; }
+.om-logo { width: 24px; height: 24px; background: radial-gradient(circle at 50% 50%, #f6fbe9 0 22%, transparent 23%), repeating-conic-gradient(#8bc34a 0 12deg, #c5e1a5 12deg 24deg); box-shadow: 0 0 0 2px #fff inset; }
+.om-ic { box-shadow: inset 0 0 0 1.5px #a3a39c; border-radius: 7px; width: 22px; height: 22px; }
+.om-ic.on { background: var(--om-lime-bg); box-shadow: inset 0 0 0 1.5px var(--om-lime); }
+.om-av { background: #4d7c0f; color: #f6fbe9; }
+.om-top { background: var(--om-sur); }
+.om-search { background: var(--om-sub); color: var(--om-mute); }
+.om-panel { background: var(--om-sur); }
+.om-crumbs { border-bottom-color: var(--om-line); color: var(--om-mute); }
+.om-crumbs b { color: var(--om-ink); }
+.om-export, .om-filter, .om-chip { box-shadow: inset 0 0 0 1px #d6d6cf; background: #fff; }
+.om-find { background: var(--om-sub); color: var(--om-mute); }
+.om-chip { color: var(--om-ink); }
+.om-chip[aria-pressed="true"] { background: var(--om-lime-bg); color: #33691e; box-shadow: inset 0 0 0 1px var(--om-lime); }
+.om-table { box-shadow: inset 0 0 0 1px var(--om-line); }
+.om-head { background: var(--om-sub); color: var(--om-mute); }
+.om-row { border-bottom-color: var(--om-line); }
+.om-list .om-row:hover, .om-list .om-row.hot { background: var(--om-sub); }
+.om-box { box-shadow: inset 0 0 0 1px #cfcfc8; background: #fff; }
+.om-grp { color: var(--om-mute); }
+.om-st { color: var(--om-mute); box-shadow: inset 0 0 0 1px #d6d6cf; background: #fff; }
+.om-st.on { color: #1a7f37; background: var(--om-ok-bg); box-shadow: inset 0 0 0 1px var(--om-ok-line); }
+.om-st.on::before { background: var(--om-ok); }
+.om-bar { background: #e6e6e0; }
+.om-bar i { background: var(--om-green); }
+.om-bar i.hi { background: var(--om-amber); }
+.om-more > div { background: #fff; box-shadow: inset -1px 0 0 var(--om-line); }
+.om-more > div:last-child { box-shadow: none; }
+.om-more span { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8px; color: var(--om-mute); }
+.om-more b { font-family: Inter, -apple-system, var(--f-text); }
+.om-more em { color: var(--om-mute); }
+.om-foot { color: var(--om-mute); }
+
+/* the demo cursor (one function animated per interface) */
+.ip-cur { position: absolute; left: 0; top: 0; z-index: 5; width: 18px; height: 18px; pointer-events: none; opacity: 0; transition: opacity .3s; will-change: transform; }
+.ip-cur.on { opacity: 1; }
+.ip-cur svg { width: 18px; height: 18px; fill: #1c1c1f; stroke: #fff; stroke-width: 1.2; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); }
+.ip-cur::after { content: ""; position: absolute; left: -7px; top: -7px; width: 18px; height: 18px; border-radius: 50%; background: rgba(28, 28, 31, .18); transform: scale(0); opacity: 0; }
+.ip-cur.tap::after { animation: ip-tap .45s ease-out; }
+@keyframes ip-tap { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ip-cur { display: none; } }

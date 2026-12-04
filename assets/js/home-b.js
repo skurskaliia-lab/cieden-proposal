@@ -23,7 +23,7 @@
     { n: 'AEC: Denver', on: true, u: 73, addr: '1801 California St, Denver', util: 73, cams: 14, app: 2, issue: true },
   ];
   const list = $('.om-list', sec), count = $('.om-count', sec);
-  let filter = null, open = 0;
+  let filter = null, open = -1;
   const drawOm = (animate) => {
     const rows = LOC.map((l, i) => ({ l, i })).filter(({ l }) => !filter || (filter === 'inactive' ? !l.on : l.issue)).slice(0, 6);
     list.innerHTML = rows.map(({ l, i }) => `
@@ -82,6 +82,7 @@
       } else timers.push(setTimeout(() => add(`td-${s.who}`, s.html), t));
       t += 700;
     });
+    timers.push(setTimeout(() => demoTd(), t + 900));   // then the cursor picks a carrier and approves
   };
   msgs.addEventListener('click', e => {
     const o = e.target.closest('.td-opt');
@@ -98,6 +99,58 @@
       setTimeout(() => add('td-ai', '<small>Tandom</small>Updated. Knight still has a 14:00 slot at the same rate.'), 700);
     }
   });
+
+  /* ---------- one animated function per interface: a cursor shows it, stops as soon as the visitor takes over ---------- */
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const cursorFor = (shot) => {
+    const cur = $('.ip-cur', shot), stage = $('.ip-stage', shot);
+    const at = { x: 600, y: 470 };
+    const place = (x, y) => { at.x = x; at.y = y; cur.style.transform = `translate(${x}px, ${y}px)`; };
+    place(at.x, at.y);
+    const to = async (el, dx = .5, dy = .55, ms = 650) => {
+      const k = parseFloat(getComputedStyle(shot).getPropertyValue('--k')) || 1;
+      const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const x = (r.left - s.left + r.width * dx) / k, y = (r.top - s.top + r.height * dy) / k;
+      cur.style.transition = `transform ${ms}ms cubic-bezier(.45, 0, .2, 1), opacity .3s`;
+      cur.classList.add('on'); place(x, y); await sleep(ms + 60);
+    };
+    const tap = async () => { cur.classList.remove('tap'); void cur.offsetWidth; cur.classList.add('tap'); await sleep(260); };
+    const hide = () => cur.classList.remove('on');
+    return { to, tap, hide };
+  };
+  const [omShot, tdShot] = $$('.ip-shot', sec);
+  let omUser = false, tdUser = false, omRunning = false;
+  omShot.addEventListener('pointerdown', () => { omUser = true; cursorFor(omShot).hide(); }, { capture: true });
+  tdShot.addEventListener('pointerdown', () => { tdUser = true; cursorFor(tdShot).hide(); }, { capture: true });
+
+  // Omnilert: open a location row to see its details, then the next one
+  const omCur = cursorFor(omShot);
+  const demoOm = async () => {
+    if (omRunning || reduced) return; omRunning = true;
+    const seq = [2, 0, 3];
+    for (let n = 0; !omUser; n = (n + 1) % seq.length) {
+      const row = $(`.om-row[data-i="${seq[n]}"]`, list);
+      if (!row || filter) break;
+      await omCur.to(row, .22, .5); if (omUser) break;
+      row.classList.add('hot'); await omCur.tap(); row.click(); row.classList.remove('hot');
+      await sleep(2600);
+    }
+    omCur.hide(); omRunning = false;
+  };
+
+  // Tandom: pick the cheapest carrier, then approve the booking
+  const tdCur = cursorFor(tdShot);
+  async function demoTd() {
+    if (tdUser || reduced) return;
+    const opt = $('.td-opt[data-o="0"]', msgs), book = $('[data-act="book"]', msgs);
+    if (!opt || !book) return;
+    await tdCur.to(opt); if (tdUser) return tdCur.hide();
+    await tdCur.tap(); opt.click(); await sleep(700);
+    await tdCur.to(book); if (tdUser) return tdCur.hide();
+    await tdCur.tap(); book.click(); await sleep(600);
+    tdCur.hide();
+  }
+
   if (reduced) { play(); }
-  else new IntersectionObserver(([en]) => { if (en.isIntersecting && !played) { played = true; play(); drawOm(true); } }, { threshold: .35 }).observe(sec);
+  else new IntersectionObserver(([en]) => { if (en.isIntersecting && !played) { played = true; play(); drawOm(true); setTimeout(demoOm, 1200); } }, { threshold: .35 }).observe(sec);
 })();
