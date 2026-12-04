@@ -58,47 +58,40 @@
   drawOm(false);
   $$('.om-bar i', list).forEach(b => { b.style.width = '0'; });
 
-  /* ---------- Tandom: the agent conversation plays when it comes into view ---------- */
-  const msgs = $('.td-msgs', sec);
-  const script = [
-    { who: 'me', html: 'Book 12 pallets from Chicago to Dallas, pick-up Friday morning.' },
-    { who: 'ai', typing: 900, html: '<small>Tandom · checked 14 carriers</small>Here are the best three options for Friday 8:00–10:00:' +
-      '<div class="td-opts">' +
-      '<button type="button" class="td-opt" data-o="0"><b>$1,840</b><span>Swift · ETA Sat</span></button>' +
-      '<button type="button" class="td-opt on" data-o="1"><b>$1,960</b><span>Knight · ETA Fri</span></button>' +
-      '<button type="button" class="td-opt" data-o="2"><b>$2,210</b><span>JB Hunt · ETA Fri</span></button>' +
-      '</div><div class="td-acts"><button type="button" class="td-btn" data-act="book">Approve and book</button><button type="button" class="td-btn ghost" data-act="edit">Change pick-up</button></div>' },
+  /* ---------- Tandom: real-time run tracking (each step runs, step 4 fails with its reason, Rerun fixes it) ---------- */
+  const tdr = $('.tdr', sec), steps = $('.tdr-steps', sec), tChip = $('.tdr-head .tdr-chip', sec), prog = $('.tdr-prog i', sec), tTime = $('.tdr-time', sec), rerun = $('.tdr-rerun', sec);
+  const STEPS = [
+    ['Search for relevant emails', 'Look through your inbox for emails that contain the word “invoice”'],
+    ['Retrieve existing invoice records', 'Read the “Invoice details” sheet in Google Sheets'],
+    ['Identify already logged invoices', 'Collect invoice numbers to avoid duplicates'],
+    ['Process each email for PDF invoices', 'Extract invoice number, due date, amounts and seller'],
+    ['Append new rows to the sheet', 'Write the extracted fields, flag anything missing'],
   ];
-  let played = false, timers = [];
-  const add = (cls, html) => { const m = document.createElement('div'); m.className = `td-m ${cls}`; m.innerHTML = html; msgs.appendChild(m); requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('in'))); return m; };
-  const play = () => {
-    timers.forEach(clearTimeout); timers = []; msgs.innerHTML = '';
-    let t = 300;
-    script.forEach(s => {
-      if (s.typing) {
-        const at = t; timers.push(setTimeout(() => { add('td-ai td-wait', '<span class="td-typing"><i></i><i></i><i></i></span>'); }, at));
-        t += s.typing;
-        timers.push(setTimeout(() => { const w = $('.td-wait', msgs); if (w) w.remove(); add(`td-${s.who}`, s.html); }, t));
-      } else timers.push(setTimeout(() => add(`td-${s.who}`, s.html), t));
-      t += 700;
-    });
-    timers.push(setTimeout(() => demoTd(), t + 900));   // then the cursor picks a carrier and approves
-  };
-  msgs.addEventListener('click', e => {
-    const o = e.target.closest('.td-opt');
-    if (o) { $$('.td-opt', msgs).forEach(x => x.classList.toggle('on', x === o)); return; }
-    const a = e.target.closest('[data-act]'); if (!a) return;
-    const box = a.closest('.td-acts');
-    if (a.dataset.act === 'book') {
-      const pick = $('.td-opt.on', msgs);
-      box.innerHTML = '<span class="td-ok">✓ Booked</span>';
-      setTimeout(() => add('td-ai', `<small>Tandom</small>Booked with ${pick.querySelector('span').textContent.split(' ·')[0]} for ${pick.querySelector('b').textContent}. I’ll send the BOL and track the pick-up.`), 500);
-      setTimeout(play, 6500);                       // loop the story
-    } else {
-      add('td-me', 'Make it Friday afternoon instead.');
-      setTimeout(() => add('td-ai', '<small>Tandom</small>Updated. Knight still has a 14:00 slot at the same rate.'), 700);
+  const LABEL = { wait: 'Pending', run: 'In Progress', ok: 'Success', bad: 'Fail' };
+  steps.innerHTML = STEPS.map(([t, d], i) => `<li class="tdr-step" data-s="wait"><span class="tdr-n">${i + 1}</span><b>${t}</b><span class="tdr-chip" data-s="wait">Pending</span><small>${d}</small>${i === 3 ? '<div class="tdr-log">Fail reason: attachment “INV-2207.pdf” is password-protected. 2 of 3 emails processed.</div>' : ''}</li>`).join('');
+  const stepEls = $$('.tdr-step', steps);
+  const setStep = (i, s) => { const el = stepEls[i]; el.dataset.s = s; const c = $('.tdr-chip', el); c.dataset.s = s; c.textContent = LABEL[s]; };
+  const setRun = (s) => { tChip.dataset.s = s; tChip.textContent = LABEL[s]; tdr.classList.toggle('is-bad', s === 'bad'); tdr.classList.toggle('is-ok', s === 'ok'); };
+  let tdTimers = [], secs = 0, clock = 0, tdBusy = false;
+  const later = (fn, ms) => tdTimers.push(setTimeout(fn, ms));
+  const tick = (on) => { clearInterval(clock); if (on) clock = setInterval(() => { secs++; tTime.textContent = `${secs}s`; }, 400); };
+  const runFrom = (start, failAt) => {
+    tdTimers.forEach(clearTimeout); tdTimers = []; tdBusy = true; rerun.disabled = true;
+    if (start === 0) { secs = 0; tTime.textContent = '0s'; stepEls.forEach((_, i) => setStep(i, 'wait')); }
+    else for (let i = start; i < stepEls.length; i++) setStep(i, 'wait');
+    setRun('run'); tick(true);
+    let t = 250;
+    for (let i = start; i < stepEls.length; i++) {
+      later(() => { setStep(i, 'run'); prog.style.width = `${(i + .5) / stepEls.length * 100}%`; }, t);
+      t += reduced ? 0 : 1100;
+      if (i === failAt) { later(() => { setStep(i, 'bad'); setRun('bad'); tick(false); tdBusy = false; rerun.disabled = false; afterFail(); }, t); return; }
+      later(() => { setStep(i, 'ok'); prog.style.width = `${(i + 1) / stepEls.length * 100}%`; }, t);
     }
-  });
+    later(() => { setRun('ok'); tick(false); tdBusy = false; rerun.disabled = false; afterOk(); }, t + 100);
+  };
+  rerun.addEventListener('click', () => { if (!tdBusy) runFrom(tChip.dataset.s === 'bad' ? 3 : 0, -1); });
+  let played = false;
+  const play = () => runFrom(0, 3);
 
   /* ---------- one animated function per interface: a cursor shows it, stops as soon as the visitor takes over ---------- */
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -138,18 +131,16 @@
     omCur.hide(); omRunning = false;
   };
 
-  // Tandom: pick the cheapest carrier, then approve the booking
+  // Tandom: when a step fails, the cursor reads the reason and presses Rerun; after a clean run the story starts again
   const tdCur = cursorFor(tdShot);
-  async function demoTd() {
+  async function afterFail() {
     if (tdUser || reduced) return;
-    const opt = $('.td-opt[data-o="0"]', msgs), book = $('[data-act="book"]', msgs);
-    if (!opt || !book) return;
-    await tdCur.to(opt); if (tdUser) return tdCur.hide();
-    await tdCur.tap(); opt.click(); await sleep(700);
-    await tdCur.to(book); if (tdUser) return tdCur.hide();
-    await tdCur.tap(); book.click(); await sleep(600);
-    tdCur.hide();
+    await sleep(1400); if (tdUser) return;
+    await tdCur.to(stepEls[3], .55, .35, 700); await sleep(900); if (tdUser) return tdCur.hide();
+    await tdCur.to(rerun, .5, .55, 650); if (tdUser) return tdCur.hide();
+    await tdCur.tap(); rerun.click(); await sleep(400); tdCur.hide();
   }
+  function afterOk() { if (!tdUser && !reduced) setTimeout(() => { if (!tdUser) play(); }, 3800); }
 
   if (reduced) { play(); }
   else new IntersectionObserver(([en]) => { if (en.isIntersecting && !played) { played = true; play(); drawOm(true); setTimeout(demoOm, 1200); } }, { threshold: .35 }).observe(sec);
