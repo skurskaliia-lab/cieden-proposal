@@ -421,3 +421,12 @@
   .wb-card { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .wb-line { stroke-dashoffset: 0; } .wb-res-cols i { opacity: 1; transform: none; } }
+
+/* Omnilert sits in its own app window on the neutral frame, like Tandom does */
+.ip-shot { background: #e6e6e6; }
+.om { inset: 16px; padding: 10px 10px 10px 4px; border-radius: 14px; background: var(--om-bg); box-shadow: 0 0 0 1px #d9d9d2, 0 8px 24px rgba(28, 28, 31, .06); }
+.om .om-row { height: 31px; }
+/* title row: case name as an eyebrow on the right */
+.ip-th { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 26px; }
+.ip-th .ip-t { margin: 0; }
+.ip-case-tag { margin: 0; white-space: nowrap; }
