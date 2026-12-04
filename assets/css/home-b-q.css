@@ -399,3 +399,8 @@
 .q-pin-tip::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 1px; }
 .q-pin-tip.on { opacity: 1; transform: translate(-50%, calc(-100% - 14px)); filter: none; }
 @media (hover: none) { .q-pin-tip { display: none; } }
+
+/* small labels / eyebrows in sentence case, not caps */
+.q-eyebrow, .q-mono, .hb-eyebrow, .hb-pl-k, .ip-case-k, .ip-case-tag, .hb-en-sub, .hb-en-k,
+.qv #believe .wb-card figcaption span, .qv #engage .hb-en-sub, .qv #engage .hb-en-k, .q-q figcaption em, .qv #work .hb-pl-k, .qv #practice .ip-case-k {
+  text-transform: none; letter-spacing: .01em; }
