@@ -270,6 +270,27 @@
     setOn(0); if (pinned.matches) { hwShown = -1; hwLoop(); }
   }
 
+  /* ---------- What makes complex product design work: tabs + case panels (home-b) ---------- */
+  const hx = $('.hx');
+  if (hx) {
+    const hxTabs = $$('.hx-tab', hx), hxPanes = $$('.hx-pn', hx), hxBody = $('.hx-p', hx);
+    const hxSet = (i, focus) => {
+      hx.dataset.on = i;
+      hxTabs.forEach((t, n) => { const on = n === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+      hxPanes.forEach((p, n) => { p.hidden = n !== i; });
+      hxBody.setAttribute('aria-labelledby', hxTabs[i].id);
+      if (focus) hxTabs[i].focus();
+    };
+    hxTabs.forEach((t, i) => t.addEventListener('click', () => hxSet(i)));
+    $('.hx-tabs', hx).addEventListener('keydown', e => {
+      const cur = hxTabs.findIndex(t => t.classList.contains('on')), last = hxTabs.length - 1;
+      const to = { ArrowDown: cur + 1, ArrowRight: cur + 1, ArrowUp: cur - 1, ArrowLeft: cur - 1, Home: 0, End: last }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      hxSet((to + last + 1) % (last + 1), true);
+    });
+  }
+
   /* ---------- Reviews ---------- */
   const reviews = [
     { n: 'Bruce Yang', r: 'Head of Product at Way2B1', id: 'bruce-yang', v: '1096796090', li: 'thebruceyang' },

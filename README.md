@@ -26,3 +26,11 @@ three.js r170 is vendored in `assets/vendor/three/` (no CDN needed).
 
 `assets/img/hero-building.webp` is shown while the model loads and stays as the
 fallback when WebGL is unavailable.
+
+## Variants
+
+- `index.html` — the original homepage.
+- `home-b.html` — variant B: adds the "AI in practice" cards and the "What makes complex product design work" tabs.
+- `home-c.html` — variant C: B's system with a Qoves-like layer (`assets/css/variant-c.css`, scoped to `body.vc`),
+  sections in the order of `inside-build-cieden.vercel.app`, and a tabbed client-reviews block
+  (video / clients worldwide / what clients mention, `assets/js/variant-c.js`).
