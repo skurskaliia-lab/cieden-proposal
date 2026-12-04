@@ -1045,3 +1045,23 @@ html.has-smooth .ais-stage { position: relative; top: auto; }
 .variant a:hover { color: #f4f4f4; }
 .variant a[aria-current="page"] { background: #f4f4f4; color: #1c1c1f; }
 @media print { .variant { display: none; } }
+
+/* ==========================================================================
+   Sharper corners everywhere: crisp and premium, never square
+   ========================================================================== */
+:root { --r-lg: 12px; --r-md: 8px; --r-sm: 6px; --r-ctl: 8px; }
+.hdr-in, .hdr { border-radius: 14px; }
+.hdr:has(.burger[aria-expanded="true"]) { border-radius: 14px; }
+.btn, .dd-feat em, .nav-btn, .burger, .mnav .btn, .hdr-cta { border-radius: var(--r-ctl); }
+.dd { border-radius: var(--r-lg); }
+.dd-feat { border-radius: var(--r-md); }
+.scene-zoom, .scene-tip, .floor-menu button span { border-radius: var(--r-sm); }
+.floor-menu button { border-radius: var(--r-ctl); }
+.chips span, .tags span, .sit label span, .flow-tag { border-radius: var(--r-sm); }
+.pc3, .phase, .rv, .hw, .hw-p, .lab, #start > .wrap, .pj-art, .pj-card { border-radius: var(--r-lg); }
+.rv-who, .rv-quote .rv-who, .hw-c, .hw-col, .lab-task, .flow, .pj-card figcaption { border-radius: var(--r-md); }
+.rv-sound { border-radius: var(--r-ctl); }
+.ai-el { border-radius: 10px; }
+.variant { border-radius: 12px; }
+.variant a { border-radius: var(--r-ctl); }
+@media (max-width: 900px) { .hdr, .hdr-in { border-radius: 12px; } }

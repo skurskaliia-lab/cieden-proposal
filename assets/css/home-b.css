@@ -430,3 +430,10 @@
 .ip-th { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 26px; }
 .ip-th .ip-t { margin: 0; }
 .ip-case-tag { margin: 0; white-space: nowrap; }
+
+/* sharper corners (see styles.css): app windows and small controls on this page */
+.om, .tdr { border-radius: 10px; }
+.hb-ch-tags span { border-radius: var(--r-sm); }
+.ip-case-go i { border-radius: var(--r-ctl); }
+.wb-card, .hb-en-card, .hb-pl-img, .ip-shot { border-radius: var(--r-lg); }
+.wb-art, .ip-case { border-radius: var(--r-md); }
