@@ -1073,3 +1073,11 @@ html.has-smooth .ais-stage { position: relative; top: auto; }
 .hdr-cta { height: 44px; border-radius: 8px; }
 .burger { width: 44px; height: 44px; border-radius: 8px; }
 @media (max-width: 900px) { :root { --pill-h: 52px; } .hdr, .hdr-in { border-radius: 12px; } .hdr-in { padding-right: 4px; } }
+
+/* ==========================================================================
+   One typeface for the whole site: Gilroy (400 / 600 / 700, local files)
+   ========================================================================== */
+:root { --f-text: Gilroy, "Gilroy fallback", system-ui, -apple-system, "Segoe UI", sans-serif; --f-display: Gilroy, "Gilroy fallback", system-ui, sans-serif; }
+.qv { --q-sans: Gilroy, "Gilroy fallback", system-ui, sans-serif; --q-mono: Gilroy, "Gilroy fallback", system-ui, sans-serif; }
+html body, body *, body *::before, body *::after, input, textarea, select, button { font-family: Gilroy, "Gilroy fallback", system-ui, -apple-system, "Segoe UI", sans-serif !important; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
