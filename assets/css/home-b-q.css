@@ -170,3 +170,5 @@
   .q-chip { --fs: 14px !important; padding: 8px 10px 8px 13px; }
   .q-q { min-height: 0; padding: 24px; }
 }
+/* decorative specks in the topic cloud are round */
+.q-w:empty { border-radius: 50%; }
