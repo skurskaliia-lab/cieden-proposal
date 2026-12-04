@@ -409,3 +409,6 @@
 .qv .q-sec .h2, .q-card h3, .q-num, .q-chq, .qv #practice .ip-t, .qv #work .hb-pl-meta b, .qv #engage .hb-en-card h3,
 .qv #believe .wb-tx b, .qv #believe .wb-card-h b, .q-rt, .q-rate b, .qv #faq .faq summary { font-weight: 600; }
 .qv .q-sec .h2 { letter-spacing: -.03em; }
+
+/* reviewers without a public photo: a quiet person mark instead of an initial */
+.q-av svg { width: 22px; height: 22px; fill: none; stroke: var(--q-slate); stroke-width: 1.6; stroke-linecap: round; }
