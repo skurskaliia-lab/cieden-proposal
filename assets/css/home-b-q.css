@@ -392,3 +392,10 @@
 .wb-ds2[data-s="4"] .s-pc s:nth-child(3) { opacity: 1; transform: none; }
 .wb-ds2[data-s="4"] .s-code .s-comp { outline-color: #45d36b; }
 @media (prefers-reduced-motion: reduce) { .wbs *, .wbs *::before { transition: none !important; } }
+
+/* city / country pop-up over a map pin */
+.q-pin-tip { position: absolute; z-index: 3; padding: 7px 11px; border-radius: 8px; background: var(--q-ink); color: #fafafa; font: 400 13px/1.2 var(--q-sans); white-space: nowrap; pointer-events: none; box-shadow: 0 12px 28px -12px rgba(35, 49, 55, .6);
+  opacity: 0; transform: translate(-50%, calc(-100% - 10px)) translateY(6px); filter: blur(4px); transition: opacity .3s var(--q-ease), transform .4s var(--q-ease), filter .3s var(--q-ease); }
+.q-pin-tip::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 1px; }
+.q-pin-tip.on { opacity: 1; transform: translate(-50%, calc(-100% - 14px)); filter: none; }
+@media (hover: none) { .q-pin-tip { display: none; } }

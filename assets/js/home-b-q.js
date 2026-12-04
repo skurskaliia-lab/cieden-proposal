@@ -117,3 +117,18 @@
   setInterval(tick, 1100); tick();
   new IntersectionObserver(([en]) => { vis = en.isIntersecting; }, { threshold: .2 }).observe(document.querySelector('#believe'));
 })();
+
+// Clients worldwide: hovering a pin shows its city and country
+(() => {
+  const map = document.querySelector('.q-map'); if (!map) return;
+  const tip = document.createElement('span'); tip.className = 'q-pin-tip'; tip.setAttribute('aria-hidden', 'true'); map.appendChild(tip);
+  const show = (p) => {
+    tip.textContent = (p.getAttribute('aria-label') || '').replace(/,\s*\d+\s+reviews?$/, '');
+    tip.style.left = p.style.left; tip.style.top = p.style.top; tip.classList.add('on');
+  };
+  const hide = () => tip.classList.remove('on');
+  map.querySelectorAll('.q-pin').forEach(p => {
+    p.addEventListener('mouseenter', () => show(p)); p.addEventListener('focus', () => show(p));
+    p.addEventListener('mouseleave', hide); p.addEventListener('blur', hide);
+  });
+})();
