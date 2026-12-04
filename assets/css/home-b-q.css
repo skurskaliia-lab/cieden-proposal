@@ -404,3 +404,8 @@
 .q-eyebrow, .q-mono, .hb-eyebrow, .hb-pl-k, .ip-case-k, .ip-case-tag, .hb-en-sub, .hb-en-k,
 .qv #believe .wb-card figcaption span, .qv #engage .hb-en-sub, .qv #engage .hb-en-k, .q-q figcaption em, .qv #work .hb-pl-k, .qv #practice .ip-case-k {
   text-transform: none; letter-spacing: .01em; }
+
+/* headings and display text twice as heavy (Gilroy 400 → 600) */
+.qv .q-sec .h2, .q-card h3, .q-num, .q-chq, .qv #practice .ip-t, .qv #work .hb-pl-meta b, .qv #engage .hb-en-card h3,
+.qv #believe .wb-tx b, .qv #believe .wb-card-h b, .q-rt, .q-rate b, .qv #faq .faq summary { font-weight: 600; }
+.qv .q-sec .h2 { letter-spacing: -.03em; }
